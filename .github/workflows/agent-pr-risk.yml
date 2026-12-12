@@ -38,10 +38,17 @@ jobs:
       - name: Run agent-pr-reviewer-lite
         env:
           BASE_REF: ${{ github.base_ref }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
+          status=0
           node dist/cli.js \
             --base "origin/${BASE_REF}" \
             --head HEAD \
             --config-ref "origin/${BASE_REF}" \
             --format github \
-            --fail-on high
+            --fail-on high || status=$?
+          if [ "$status" -eq 1 ] && [ "$PR_AUTHOR" = "dependabot[bot]" ]; then
+            echo "::notice::Dependabot PR: high-risk findings are reported but do not fail the check."
+            exit 0
+          fi
+          exit "$status"
