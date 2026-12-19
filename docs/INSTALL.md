@@ -5,7 +5,7 @@
 npm registry**: a package someone else registers under that name would run in your CI.
 
 Until then, run a release from GitHub. The CLI is built during install. Pin the release's commit
-SHA, because tags can be moved: `6835a0bb80fb9ac8bcdb48f1718122afbf375fca` is `v1.1.1`.
+SHA, because tags can be moved: `90a7c3c7af2f509f8297c26712195ec195d38e2d` is `v1.2.0`.
 
 ## Requirements
 
@@ -17,7 +17,7 @@ SHA, because tags can be moved: `6835a0bb80fb9ac8bcdb48f1718122afbf375fca` is `v
 
 ```bash
 npx --yes --allow-git=all \
-  --package=github:alipajand/agent-pr-reviewer-lite#6835a0bb80fb9ac8bcdb48f1718122afbf375fca \
+  --package=github:alipajand/agent-pr-reviewer-lite#90a7c3c7af2f509f8297c26712195ec195d38e2d \
   -- agent-pr-reviewer-lite --base main
 ```
 
@@ -32,7 +32,7 @@ the build stops with `tsc: command not found` or
 `TS2688: Cannot find type definition file for 'node'`. On npm 12 it works:
 
 ```bash
-npm install -g --allow-git=all github:alipajand/agent-pr-reviewer-lite#6835a0bb80fb9ac8bcdb48f1718122afbf375fca
+npm install -g --allow-git=all github:alipajand/agent-pr-reviewer-lite#90a7c3c7af2f509f8297c26712195ec195d38e2d
 agent-pr-reviewer-lite --base main
 ```
 
@@ -43,13 +43,13 @@ pnpm 11 and later refuse to build a git package that is not allowed in `pnpm-wor
 
 ```yaml
 allowBuilds:
-  "@alipajand/agent-pr-reviewer-lite@https://codeload.github.com/alipajand/agent-pr-reviewer-lite/tar.gz/6835a0bb80fb9ac8bcdb48f1718122afbf375fca": true
+  "@alipajand/agent-pr-reviewer-lite@https://codeload.github.com/alipajand/agent-pr-reviewer-lite/tar.gz/90a7c3c7af2f509f8297c26712195ec195d38e2d": true
 ```
 
 Then add the package and run it:
 
 ```bash
-pnpm add -D github:alipajand/agent-pr-reviewer-lite#6835a0bb80fb9ac8bcdb48f1718122afbf375fca
+pnpm add -D github:alipajand/agent-pr-reviewer-lite#90a7c3c7af2f509f8297c26712195ec195d38e2d
 pnpm agent-pr-reviewer-lite --base main
 ```
 

@@ -13,11 +13,11 @@ Agent-generated pull requests often touch many files across many directories. A 
 
 ## Installation
 
-`agent-pr-reviewer-lite` is not on npm yet; it will be published as `@alipajand/agent-pr-reviewer-lite`. Do not install the unscoped `agent-pr-reviewer-lite` package from npm. Until then, run the `v1.1.1` release from GitHub, pinned to its commit (npm 11 or later):
+`agent-pr-reviewer-lite` is not on npm yet; it will be published as `@alipajand/agent-pr-reviewer-lite`. Do not install the unscoped `agent-pr-reviewer-lite` package from npm. Until then, run the `v1.2.0` release from GitHub, pinned to its commit (npm 11 or later):
 
 ```bash
 npx --yes --allow-git=all \
-  --package=github:alipajand/agent-pr-reviewer-lite#6835a0bb80fb9ac8bcdb48f1718122afbf375fca \
+  --package=github:alipajand/agent-pr-reviewer-lite#90a7c3c7af2f509f8297c26712195ec195d38e2d \
   -- agent-pr-reviewer-lite --base main
 ```
 
