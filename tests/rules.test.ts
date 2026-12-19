@@ -873,6 +873,337 @@ describe("pricing-copy-changed", () => {
 });
 
 // ---------------------------------------------------------------------------
+// Sensitive-area keywords in context (issue #70)
+// ---------------------------------------------------------------------------
+
+const AREA_RULES = [
+  "auth-file-touched",
+  "billing-file-touched",
+  "security-file-touched",
+  "pricing-copy-changed",
+];
+
+function areaFindings(f: ChangedFile): string[] {
+  return applyRules([f], DEFAULT_RULES)
+    .filter((x) => AREA_RULES.includes(x.id))
+    .map((x) => `${x.id}:${x.severity}`);
+}
+
+describe("sensitive-area keywords that mean something else", () => {
+  it.each([
+    // git tooling: the git-hooks and CI rules report these files instead
+    ".husky/post-checkout",
+    ".github/actions/cache-checkout/action.yml",
+    // calendar, GraphQL, and push subscriptions are not paid subscriptions
+    "packages/features/calendar-subscription/lib/sync.ts",
+    "src/__tests__/graphqlSubscriptions.ts",
+    "app/api/push-subscription/route.ts",
+    // domain plans are not pricing plans
+    "src/accounts/registered-plans/index.ts",
+    "app/meal-plans/page.tsx",
+    "docs/guides/query-plans.mdx",
+    "mealie/alembic/versions/add_households_filter_to_meal_plans.py",
+    // legal policies are not access policies
+    "docs/privacy-policy.md",
+    "docs/acceptable-use-policy.md",
+    "content/legal/cancellation-policy.md",
+    "content/legal/shipping-policy.md",
+  ])("does not report %s as a sensitive area", (path) => {
+    expect(areaFindings(file(path))).toEqual([]);
+  });
+
+  it("still reports the git hook and CI files under their own rules", () => {
+    expect(hasRule([file(".husky/post-checkout")], "git-hooks-changed")).toBe(
+      true,
+    );
+    expect(
+      hasRule(
+        [file(".github/actions/cache-checkout/action.yml")],
+        "ci-workflow-changed",
+        "high",
+      ),
+    ).toBe(true);
+  });
+
+  const BILLING_AND_PRICING = [
+    "billing-file-touched:high",
+    "pricing-copy-changed:medium",
+  ];
+
+  it.each([
+    // the word before the keyword is in a previous folder, not the same segment
+    ["src/push/subscriptions.ts", BILLING_AND_PRICING],
+    ["src/realtime/subscriptions/renew.ts", BILLING_AND_PRICING],
+    ["src/notifications/subscription.ts", BILLING_AND_PRICING],
+    ["src/feed/subscription.ts", BILLING_AND_PRICING],
+    ["src/graphql/subscription.ts", BILLING_AND_PRICING],
+    ["src/release/plans.ts", ["pricing-copy-changed:medium"]],
+    ["src/event/policy.ts", ["security-file-touched:high"]],
+    ["src/support/policy.ts", ["security-file-touched:high"]],
+    ["src/use/policy.ts", ["security-file-touched:high"]],
+    // policies that may control access
+    ["src/hooks/use-policy.ts", ["security-file-touched:high"]],
+    ["src/iam/use-policy.ts", ["security-file-touched:high"]],
+    ["infra/eventbridge/event-policy.json", ["security-file-touched:high"]],
+    ["src/server/cookie-policy.ts", ["security-file-touched:high"]],
+    ["src/authz/usage-policy.ts", ["security-file-touched:high"]],
+    ["src/booking/confirmation-policy.ts", ["security-file-touched:high"]],
+    // checkout outside CI and git-hook paths
+    ["app/(shop)/post-checkout/route.ts", BILLING_AND_PRICING],
+    ["src/routes/post-checkout", BILLING_AND_PRICING],
+    [".github/checkout/handler.ts", BILLING_AND_PRICING],
+    [".gitlab/scripts/checkout-session.ts", BILLING_AND_PRICING],
+    // payment code in finance-domain folders
+    ["src/loans/payment-processor.ts", ["billing-file-touched:high"]],
+    ["src/mortgage/PaymentGateway.ts", ["billing-file-touched:high"]],
+    ["apps/debt-collection/payment-intent.ts", ["billing-file-touched:high"]],
+    ["src/loan-servicing/ach-payment.ts", ["billing-file-touched:high"]],
+    ["src/loans/repayment.ts", ["billing-file-touched:high"]],
+    ["src/budget/payment-webhook.ts", ["billing-file-touched:high"]],
+    [
+      "src/forecasting-service/payment-capture.ts",
+      ["billing-file-touched:high"],
+    ],
+    ["src/forecast/card-payments-term.ts", ["billing-file-touched:high"]],
+  ])("keeps reporting %s", (path, expected) => {
+    expect(areaFindings(file(path))).toEqual(expect.arrayContaining(expected));
+  });
+
+  it("reports a finance-domain payment test file one level lower, like any test", () => {
+    expect(areaFindings(file("tests/forecast/card-payments.test.ts"))).toEqual([
+      "billing-file-touched:medium",
+    ]);
+  });
+
+  it.each([
+    ["src/billing/calendar-subscription.ts", BILLING_AND_PRICING],
+    ["src/payments/calendar-subscription.ts", BILLING_AND_PRICING],
+    ["billing/privacy-policy.ts", ["security-file-touched:high"]],
+  ])(
+    "does not skip a keyword when %s has another sensitive-area match",
+    (path, expected) => {
+      expect(areaFindings(file(path))).toEqual(
+        expect.arrayContaining(expected),
+      );
+    },
+  );
+
+  it("stays fast on a long path full of skipped keywords", () => {
+    const path = `src/${"privacy-policy-".repeat(10000)}.ts`;
+    const start = performance.now();
+    expect(areaFindings(file(path))).toEqual([]);
+    // Linear work takes milliseconds; the old look-back took seconds.
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+});
+
+describe("sensitive-area keywords inside longer file names", () => {
+  it.each([
+    [
+      "apps/api/src/app/endpoints/oauth/oauth-client.service.ts",
+      "auth-file-touched",
+      "oauth",
+    ],
+    [
+      "app/Support/Authentication/RemoteUserGuard.php",
+      "auth-file-touched",
+      "authentication",
+    ],
+    ["src/middleware/auth.middleware.ts", "auth-file-touched", "auth"],
+    ["src/components/SignIn.tsx", "auth-file-touched", "signin"],
+    ["src/components/LoginForm.tsx", "auth-file-touched", "login"],
+    ["app/views/password_resets/new.html.erb", "auth-file-touched", "password"],
+    ["src/settings/TwoFactor/MFASetup.tsx", "auth-file-touched", "mfa"],
+    ["app/models/provider/stripe.rb", "billing-file-touched", "stripe"],
+    ["app/jobs/stripe_event_handler_job.rb", "billing-file-touched", "stripe"],
+    ["src/components/PayPalButton.tsx", "billing-file-touched", "paypal"],
+    [
+      "app/controllers/settings/billings_controller.rb",
+      "billing-file-touched",
+      "billings",
+    ],
+    [
+      "app/services/webhooks/coupons/created_service.rb",
+      "billing-file-touched",
+      "coupons",
+    ],
+    ["src/orders/issueRefund.ts", "billing-file-touched", "refund"],
+    [
+      "saleor/graphql/account/mutations/permission_group/create.py",
+      "security-file-touched",
+      "permission",
+    ],
+    [
+      "app/Http/Middleware/EncryptCookies.php",
+      "security-file-touched",
+      "encrypt",
+    ],
+    [
+      "packages/desktop-electron/security.ts",
+      "security-file-touched",
+      "security",
+    ],
+    ["src/admin/rbac-roles.ts", "security-file-touched", "rbac"],
+  ])("reports %s (%s, keyword %s)", (path, ruleId, keyword) => {
+    const f = applyRules([file(path)], DEFAULT_RULES).find(
+      (x) => x.id === ruleId,
+    );
+    expect(f?.severity).toBe("high");
+    expect(f?.explain).toBe(`Matched built-in keyword '${keyword}'`);
+  });
+
+  it.each([
+    "src/author/profile.ts",
+    "docs/authority.md",
+    "src/blog/index.ts",
+    "src/catalog/inventory.ts",
+    "src/components/StripedRow.tsx",
+    "src/securities/list.ts",
+    "src/crypto-prices/chart.ts",
+    "src/components/PasswordlessTip.tsx",
+    // only specific word pairs are joined
+    "src/utils/appendLogInFile.ts",
+    "scripts/log_in_background.sh",
+    "src/lib/getOpenId.ts",
+    // paddle is a common word, not only a payment provider
+    "src/game/paddle.ts",
+  ])("does not report %s as a sensitive area", (path) => {
+    expect(areaFindings(file(path))).toEqual([]);
+  });
+
+  it("reports a provider keyword in a finance-domain folder at full severity", () => {
+    expect(areaFindings(file("src/budget/StripePaymentForm.tsx"))).toEqual([
+      "billing-file-touched:high",
+    ]);
+  });
+
+  it("lowers a keyword match in a test file like a pattern match", () => {
+    expect(areaFindings(file("tests/unit/oauth-client.test.ts"))).toEqual([
+      "auth-file-touched:medium",
+    ]);
+  });
+
+  it("checks keywords on the previous path of a rename", () => {
+    const moved: ChangedFile = {
+      path: "src/lib/helpers.ts",
+      previousPath: "src/lib/oauth-helpers.ts",
+      status: "renamed",
+    };
+    expect(areaFindings(moved)).toEqual(["auth-file-touched:high"]);
+  });
+});
+
+describe("sensitive paths keep their severity", () => {
+  // Real paths from bench/paths.json and close variants of the issue #70
+  // examples. Each list is what the rules reported before keyword context
+  // was added; none of these may lose a finding or drop a level.
+  it.each([
+    [
+      "apps/studio/data/database-policies/database-policy-create-mutation.ts",
+      ["security-file-touched:high"],
+    ],
+    [
+      "config/initializers/permissions_policy.rb",
+      ["security-file-touched:high"],
+    ],
+    ["frontend/src/lib/password-policy.ts", ["security-file-touched:high"]],
+    ["src/lib/content-security-policy.ts", ["security-file-touched:high"]],
+    ["src/security/privacy-policy.ts", ["security-file-touched:high"]],
+    ["supabase/rls-policies.sql", ["security-file-touched:high"]],
+    [
+      "services/src/main/java/org/keycloak/services/clientregistration/policy/impl/ClientDisabledClientRegistrationPolicy.java",
+      ["security-file-touched:high"],
+    ],
+    [
+      "saleor/checkout/complete_checkout.py",
+      ["billing-file-touched:high", "pricing-copy-changed:medium"],
+    ],
+    [
+      "src/checkout/post-checkout-survey.tsx",
+      ["billing-file-touched:high", "pricing-copy-changed:medium"],
+    ],
+    [
+      "src/budget/checkout.ts",
+      ["billing-file-touched:high", "pricing-copy-changed:medium"],
+    ],
+    [
+      "packages/app-store/stripepayment/lib/getCustomerAndCheckoutSession.ts",
+      ["billing-file-touched:high", "pricing-copy-changed:medium"],
+    ],
+    [
+      "app/jobs/payment_provider_customers/stripe_checkout_url_job.rb",
+      ["billing-file-touched:high", "pricing-copy-changed:medium"],
+    ],
+    [
+      "apps/api/src/app/endpoints/subscription/create-stripe-checkout-session.dto.ts",
+      ["billing-file-touched:high", "pricing-copy-changed:medium"],
+    ],
+    [
+      "app/models/subscription.rb",
+      ["billing-file-touched:high", "pricing-copy-changed:medium"],
+    ],
+    [
+      "app/services/subscriptions/validate_service.rb",
+      ["billing-file-touched:high", "pricing-copy-changed:medium"],
+    ],
+    [
+      "src/subscriptions/push.ts",
+      ["billing-file-touched:high", "pricing-copy-changed:medium"],
+    ],
+    [
+      "fixed-price-subscriptions/server/nextjs/app/api/subscriptions/route.ts",
+      ["billing-file-touched:high", "pricing-copy-changed:medium"],
+    ],
+    [
+      "apps/studio/data/subscriptions/org-plans-query.ts",
+      ["billing-file-touched:high", "pricing-copy-changed:medium"],
+    ],
+    [
+      "www/apps/cloud/app/billing/plans/page.mdx",
+      ["billing-file-touched:high", "pricing-copy-changed:medium"],
+    ],
+    [
+      "app/controllers/api/v1/plans/charges_controller.rb",
+      ["pricing-copy-changed:medium"],
+    ],
+    ["packages/shared-data/plans.ts", ["pricing-copy-changed:medium"]],
+    ["app/pricing/meal-plans.tsx", ["pricing-copy-changed:medium"]],
+    ["apps/www/app/pricing/page.tsx", ["pricing-copy-changed:medium"]],
+    [
+      "apps/client/src/app/pages/landing/landing-page.component.ts",
+      ["pricing-copy-changed:medium"],
+    ],
+    [
+      "packages/platform/atoms/event-types/payments/PaymentForm.tsx",
+      ["billing-file-touched:high"],
+    ],
+    [
+      "packages/features/bookings/lib/payment/processPaymentRefund.ts",
+      ["billing-file-touched:high"],
+    ],
+    [
+      "packages/medusa/src/api/admin/payments/[id]/capture/route.ts",
+      ["billing-file-touched:high"],
+    ],
+    [
+      "apps/studio/components/interfaces/Billing/Payment/AddPaymentMethodForm.tsx",
+      ["billing-file-touched:high", "pricing-copy-changed:medium"],
+    ],
+    ["src/payments/card-payments.ts", ["billing-file-touched:high"]],
+    ["src/api/payments.ts", ["billing-file-touched:high"]],
+    ["src/forecast/payments/schedule.ts", ["billing-file-touched:high"]],
+    ["src/services/paymentService.ts", ["billing-file-touched:high"]],
+    [
+      "apps/web/app/(use-page-wrapper)/auth/oauth2/authorize/page.tsx",
+      ["auth-file-touched:high"],
+    ],
+  ])("%s", (path, expected) => {
+    // Other rules may add findings; none listed here may go or drop a level.
+    expect(areaFindings(file(path))).toEqual(expect.arrayContaining(expected));
+  });
+});
+
+// ---------------------------------------------------------------------------
 // dependency-added (content inspection)
 // ---------------------------------------------------------------------------
 

@@ -1,0 +1,1228 @@
+{
+  "ref": "1c1071dc876001ff12e4788fd31256de09d3bc78",
+  "entries": [
+    {
+      "path": "packages/desktop-client/src/auth/AuthProvider.tsx",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "packages/desktop-client/src/auth/ProtectedRoute.tsx",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "packages/desktop-electron/security.ts",
+      "findings": []
+    },
+    {
+      "path": "packages/loot-core/src/server/auth/app.test.ts",
+      "findings": ["auth-file-touched:medium"]
+    },
+    {
+      "path": "packages/loot-core/src/server/encryption/encryption-internals.api.ts",
+      "findings": []
+    },
+    {
+      "path": "packages/loot-core/src/server/encryption/index.ts",
+      "findings": []
+    },
+    {
+      "path": "packages/mobile-client/android/app/src/debug/res/xml/network_security_config.xml",
+      "findings": []
+    },
+    {
+      "path": "packages/sync-server/src/accounts/password.test.ts",
+      "findings": []
+    },
+    {
+      "path": "packages/sync-server/src/app-cors-proxy.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "packages/sync-server/src/app-enablebanking/tests/configure-permissions.test.ts",
+      "findings": ["security-file-touched:medium"]
+    },
+    {
+      "path": "packages/sync-server/src/app-enablebanking/utils/jwt.ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "apps/api/v2/src/modules/auth/guards/permissions/permissions.guard.ts",
+      "findings": ["auth-file-touched:high", "security-file-touched:high"]
+    },
+    {
+      "path": "apps/api/v2/src/modules/auth/oauth2/inputs/authorize.input.ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "apps/api/v2/src/modules/auth/strategies/api-auth/api-auth.strategy.e2e-spec.ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "apps/api/v2/src/modules/oauth-clients/services/oauth-clients-users.service.ts",
+      "findings": []
+    },
+    {
+      "path": "apps/web/app/(use-page-wrapper)/auth/oauth2/authorize/page.tsx",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "apps/web/app/(use-page-wrapper)/payment/[uid]/page.tsx",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "apps/web/components/apps/btcpayserver/BtcpayPaymentComponent.tsx",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "apps/web/components/apps/paypal/PaypalPaymentComponent.tsx",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "apps/web/modules/auth/verify-email-change-view.tsx",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "apps/web/modules/bookings/hooks/usePaymentStatus.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "apps/web/pages/api/auth/[...nextauth].ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "apps/web/pages/api/integrations/paypal/webhook.ts",
+      "findings": []
+    },
+    {
+      "path": "apps/web/playwright/oauth/oauth-refresh-tokens.e2e.ts",
+      "findings": []
+    },
+    {
+      "path": "packages/app-store/stripepayment/lib/client/getStripe.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "packages/app-store/stripepayment/lib/getCustomerAndCheckoutSession.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "packages/app-store/stripepayment/lib/server.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "packages/app-store/stripepayment/lib/services/factory/BillingPortalServiceFactory.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "packages/features/auth/lib/signJwt.ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "packages/features/auth/signup/utils/createOrUpdateMemberships.ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "packages/features/bookings/lib/payment/processPaymentRefund.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "packages/features/credentials/services/CredentialAccessService.ts",
+      "findings": []
+    },
+    {
+      "path": "packages/lib/auth/hashPassword.ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "packages/platform/atoms/event-types/payments/PaymentForm.tsx",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "packages/trpc/server/routers/viewer/auth/verifyPassword.handler.ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "app/Events/Security/User/UserFailedLoginAttempt.php",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "app/Events/Security/User/UserHasGeneratedNewBackupCodes.php",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "app/Events/Security/User/UserSuccessfullyLoggedIn.php",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "app/Http/Middleware/EncryptCookies.php",
+      "findings": []
+    },
+    {
+      "path": "app/Http/Middleware/SecureHeaders.php",
+      "findings": []
+    },
+    {
+      "path": "app/Listeners/Security/User/NotifiesUserAboutFewCodesLeft.php",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "app/Notifications/Security/MFABackupNoLeftNotification.php",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "app/Support/Authentication/RemoteUserGuard.php",
+      "findings": []
+    },
+    {
+      "path": "config/session.php",
+      "findings": []
+    },
+    {
+      "path": "database/seeders/PermissionSeeder.php",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "resources/views/auth/mfa.blade.php",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "app/controllers/api/v1/plans/charges_controller.rb",
+      "findings": ["pricing-copy-changed:medium"]
+    },
+    {
+      "path": "app/controllers/api/v1/x402/invoice_payments_controller.rb",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "app/controllers/concerns/raw_payment_term_params.rb",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "app/graphql/types/charge_models/graduated_percentage_range.rb",
+      "findings": []
+    },
+    {
+      "path": "app/graphql/types/charges/create_input.rb",
+      "findings": []
+    },
+    {
+      "path": "app/graphql/types/pricing_unit_usages/object.rb",
+      "findings": ["pricing-copy-changed:medium"]
+    },
+    {
+      "path": "app/jobs/clock/refresh_draft_invoices_job.rb",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "app/jobs/integrations/aggregator/invoices/hubspot/create_job.rb",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "app/jobs/payment_provider_customers/stripe_checkout_url_job.rb",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "app/jobs/payment_receipts/create_job.rb",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "app/services/copy_to_production/items/pricing_unit_item.rb",
+      "findings": ["pricing-copy-changed:medium"]
+    },
+    {
+      "path": "app/services/subscriptions/validate_service.rb",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "app/services/webhooks/billable_metrics/deleted_service.rb",
+      "findings": []
+    },
+    {
+      "path": "app/services/webhooks/coupons/created_service.rb",
+      "findings": []
+    },
+    {
+      "path": "spec/graphql/types/data_api/mrrs/plans/collection_spec.rb",
+      "findings": ["pricing-copy-changed:medium"]
+    },
+    {
+      "path": "spec/serializers/e_invoices/cii/trade_settlement_payment_spec.rb",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "spec/services/webhooks/subscriptions/usage_thresholds_reached_service_spec.rb",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "apps/api/src/app/endpoints/auth/auth.controller.ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "apps/api/src/app/endpoints/auth/exchange-oauth-login-code.dto.ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "apps/api/src/app/endpoints/auth/google.strategy.ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "apps/api/src/app/endpoints/auth/oidc-state.store.spec.ts",
+      "findings": ["auth-file-touched:medium"]
+    },
+    {
+      "path": "apps/api/src/app/endpoints/auth/web-auth.service.ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "apps/api/src/app/endpoints/oauth/oauth-client.service.spec.ts",
+      "findings": []
+    },
+    {
+      "path": "apps/api/src/app/endpoints/subscription/create-stripe-checkout-session.dto.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "apps/api/src/app/endpoints/subscription/redeem-coupon.dto.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "apps/api/src/app/endpoints/subscription/subscription.module.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "apps/api/src/helper/bearer-token.helper.spec.ts",
+      "findings": []
+    },
+    {
+      "path": "apps/api/src/helper/security-headers.helper.spec.ts",
+      "findings": []
+    },
+    {
+      "path": "apps/api/src/services/subscription/subscription.service.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "apps/client/src/app/pages/landing/landing-page.component.ts",
+      "findings": ["pricing-copy-changed:medium"]
+    },
+    {
+      "path": "apps/client/src/app/pages/landing/landing-page.routes.ts",
+      "findings": ["pricing-copy-changed:medium"]
+    },
+    {
+      "path": "apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.component.ts",
+      "findings": []
+    },
+    {
+      "path": "apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html",
+      "findings": []
+    },
+    {
+      "path": "apps/client/src/app/pages/pricing/pricing-page.html",
+      "findings": ["pricing-copy-changed:medium"]
+    },
+    {
+      "path": "libs/common/src/lib/interfaces/responses/oauth-response.interface.ts",
+      "findings": []
+    },
+    {
+      "path": "libs/common/src/lib/interfaces/subscription-offer.interface.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "authz/policy/common/src/main/java/org/keycloak/authorization/policy/provider/permission/UMAPolicyProvider.java",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "core/src/main/java/org/keycloak/sdjwt/DecoyArrayElement.java",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "core/src/main/java/org/keycloak/sdjwt/Disclosable.java",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "core/src/main/java/org/keycloak/sdjwt/SdJwtClaimFactory.java",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "core/src/test/resources/sdjwt/s6.1-issuer-payload.json",
+      "findings": ["auth-file-touched:medium"]
+    },
+    {
+      "path": "federation/sssd/src/main/java/org/jvnet/libpam/impl/LinuxPasswd.java",
+      "findings": []
+    },
+    {
+      "path": "js/apps/admin-ui/src/authentication/components/EditFlow.tsx",
+      "findings": []
+    },
+    {
+      "path": "server-spi-private/src/main/java/org/keycloak/authorization/fgap/evaluation/partial/ScopeRestrictedPolicy.java",
+      "findings": []
+    },
+    {
+      "path": "server-spi-private/src/main/java/org/keycloak/models/UserSessionProviderFactory.java",
+      "findings": []
+    },
+    {
+      "path": "server-spi-private/src/main/java/org/keycloak/policy/SpecialCharsPasswordPolicyProviderFactory.java",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "services/src/main/java/org/keycloak/authentication/authenticators/x509/UserIdentityToModelMapper.java",
+      "findings": []
+    },
+    {
+      "path": "services/src/main/java/org/keycloak/services/clientregistration/policy/impl/ClientDisabledClientRegistrationPolicy.java",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "services/src/main/java/org/keycloak/services/resources/admin/fgap/RolePermissionsV2.java",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "tests/base/src/test/java/org/keycloak/tests/admin/authentication/FlowTest.java",
+      "findings": []
+    },
+    {
+      "path": "tests/base/src/test/java/org/keycloak/tests/oauth/JWTAuthorizationGrantTest.java",
+      "findings": ["auth-file-touched:medium"]
+    },
+    {
+      "path": "tests/base/src/test/java/org/keycloak/tests/workflow/activation/UserDisabledByLockoutWorkflowTest.java",
+      "findings": []
+    },
+    {
+      "path": "tests/conformance/src/test/java/org/keycloak/tests/conformance/oidclogout/OidcBackchannelLogoutTest.java",
+      "findings": []
+    },
+    {
+      "path": "testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/forms/LoginHotpTest.java",
+      "findings": []
+    },
+    {
+      "path": "testsuite/integration-arquillian/tests/base/src/test/resources/authorization-test/keycloak-with-jwt-es512-authentication.json",
+      "findings": ["auth-file-touched:medium"]
+    },
+    {
+      "path": "invoice/src/main/java/org/killbill/billing/invoice/generator/InvoicePruner.java",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "subscription/src/main/java/org/killbill/billing/subscription/engine/core/EventListener.java",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "subscription/src/main/java/org/killbill/billing/subscription/engine/dao/model/SubscriptionModelDao.java",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "util/src/main/java/org/killbill/billing/util/security/shiro/realm/KillBillCognitoRealm.java",
+      "findings": [
+        "billing-file-touched:high",
+        "pricing-copy-changed:medium",
+        "security-file-touched:high"
+      ]
+    },
+    {
+      "path": "app/controllers/sessions_controller.rb",
+      "findings": []
+    },
+    {
+      "path": "app/controllers/settings/api_keys_controller.rb",
+      "findings": []
+    },
+    {
+      "path": "app/controllers/settings/billings_controller.rb",
+      "findings": ["pricing-copy-changed:medium"]
+    },
+    {
+      "path": "app/controllers/subscriptions_controller.rb",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "app/jobs/stripe_event_handler_job.rb",
+      "findings": []
+    },
+    {
+      "path": "app/models/provider/stripe.rb",
+      "findings": []
+    },
+    {
+      "path": "app/models/session.rb",
+      "findings": []
+    },
+    {
+      "path": "app/models/subscription.rb",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "app/views/doorkeeper/authorized_applications/index.html.erb",
+      "findings": []
+    },
+    {
+      "path": "app/views/password_resets/new.html.erb",
+      "findings": []
+    },
+    {
+      "path": "app/views/subscriptions/_plan_choice.html.erb",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "config/initializers/content_security_policy.rb",
+      "findings": []
+    },
+    {
+      "path": "config/initializers/doorkeeper_csrf_protection.rb",
+      "findings": []
+    },
+    {
+      "path": "config/initializers/permissions_policy.rb",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "test/controllers/settings/billings_controller_test.rb",
+      "findings": ["pricing-copy-changed:low"]
+    },
+    {
+      "path": "test/controllers/subscriptions_controller_test.rb",
+      "findings": ["billing-file-touched:medium", "pricing-copy-changed:low"]
+    },
+    {
+      "path": "test/mailers/previews/password_mailer_preview.rb",
+      "findings": []
+    },
+    {
+      "path": "test/models/provider/stripe/subscription_event_processor_test.rb",
+      "findings": ["billing-file-touched:medium", "pricing-copy-changed:low"]
+    },
+    {
+      "path": "frontend/app/composables/recipes/use-recipe-permissions.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "frontend/app/composables/use-auth-backend.ts",
+      "findings": []
+    },
+    {
+      "path": "frontend/app/composables/use-passwords.ts",
+      "findings": []
+    },
+    {
+      "path": "mealie/core/security/hasher.py",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "mealie/core/security/providers/ldap_provider.py",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "mealie/core/security/providers/reverse_proxy_provider.py",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "mealie/routes/_base/permissions.py",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "mealie/routes/auth/auth_cache.py",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "tests/integration_tests/public_explorer_tests/test_public_visibility_filter.py",
+      "findings": []
+    },
+    {
+      "path": "tests/integration_tests/test_route_permissions.py",
+      "findings": ["security-file-touched:medium"]
+    },
+    {
+      "path": "tests/integration_tests/user_household_tests/test_organize_permissions.py",
+      "findings": ["security-file-touched:medium"]
+    },
+    {
+      "path": "tests/unit_tests/core/security/auth_cache/test_auth_cache.py",
+      "findings": ["security-file-touched:medium"]
+    },
+    {
+      "path": "tests/unit_tests/core/security/providers/test_openid_provider.py",
+      "findings": ["security-file-touched:medium"]
+    },
+    {
+      "path": "tests/unit_tests/test_session_cookie.py",
+      "findings": []
+    },
+    {
+      "path": "integration-tests/http/__tests__/payment-collection/store/update-payment-session.spec.ts",
+      "findings": ["billing-file-touched:medium"]
+    },
+    {
+      "path": "packages/admin/dashboard/src/routes/orders/order-detail/components/copy-payment-link/copy-payment-link.tsx",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "packages/admin/dashboard/src/routes/policies/policy-detail/components/policy-general-section/policy-general-section.tsx",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "packages/medusa/src/api/admin/payment-collections/route.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "packages/medusa/src/api/admin/payments/[id]/capture/route.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "www/apps/cloud/app/billing/plans/page.mdx",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "apps/dev/express/src/middleware/auth.middleware.ts",
+      "findings": []
+    },
+    {
+      "path": "apps/dev/nextjs/middleware.ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "apps/dev/sveltekit/src/auth.ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "apps/examples/express/src/middleware/auth.middleware.ts",
+      "findings": []
+    },
+    {
+      "path": "packages/core/src/jwt.ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "packages/core/src/lib/actions/callback/oauth/csrf-token.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "packages/core/src/lib/actions/session.ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "packages/core/src/providers/oauth.ts",
+      "findings": []
+    },
+    {
+      "path": "packages/core/src/providers/webauthn.ts",
+      "findings": []
+    },
+    {
+      "path": "packages/next-auth/src/lib/actions.ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "packages/next-auth/src/webauthn.ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "packages/next-auth/test/e2e/poms/keycloakLoginPom.ts",
+      "findings": ["auth-file-touched:medium"]
+    },
+    {
+      "path": "packages/next-auth/test/e2e/tests/providers/credentials.spec.ts",
+      "findings": ["auth-file-touched:medium"]
+    },
+    {
+      "path": "saleor/checkout/complete_checkout.py",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "saleor/checkout/tasks.py",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "saleor/checkout/tests/test_payment_utils.py",
+      "findings": ["billing-file-touched:medium", "pricing-copy-changed:low"]
+    },
+    {
+      "path": "saleor/core/tests/test_jwt_manager.py",
+      "findings": ["auth-file-touched:medium"]
+    },
+    {
+      "path": "saleor/graphql/account/tests/mutations/permission_group/test_permission_group_create.py",
+      "findings": []
+    },
+    {
+      "path": "saleor/invoice/error_codes.py",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "saleor/order/tests/test_calculate_prices.py",
+      "findings": []
+    },
+    {
+      "path": "saleor/payment/gateway.py",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "saleor/payment/gateways/stripe/consts.py",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "saleor/tests/e2e/checkout/discounts/vouchers/test_checkout_unable_to_use_deleted_voucher_code.py",
+      "findings": ["billing-file-touched:medium", "pricing-copy-changed:low"]
+    },
+    {
+      "path": "saleor/tests/e2e/checkout/taxes/test_checkout_calculate_simple_taxes_product_type_tax_class.py",
+      "findings": ["billing-file-touched:medium", "pricing-copy-changed:low"]
+    },
+    {
+      "path": "saleor/tests/e2e/checkout/test_unlogged_customer_is_unable_to_buy_unpublished_product.py",
+      "findings": ["billing-file-touched:medium", "pricing-copy-changed:low"]
+    },
+    {
+      "path": "saleor/tests/e2e/checkout/utils/checkout_shipping_address_update.py",
+      "findings": ["billing-file-touched:medium", "pricing-copy-changed:low"]
+    },
+    {
+      "path": "backend/server/adventures/permissions.py",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "backend/server/adventures/tests/access/test_collection_add_permissions.py",
+      "findings": ["security-file-touched:medium"]
+    },
+    {
+      "path": "backend/server/adventures/tests/access/test_lodging_transport_permissions.py",
+      "findings": ["security-file-touched:medium"]
+    },
+    {
+      "path": "backend/server/billing/urls.py",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "backend/server/billing/views.py",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "backend/server/main/sessions.py",
+      "findings": []
+    },
+    {
+      "path": "backend/server/users/views/auth_config.py",
+      "findings": []
+    },
+    {
+      "path": "documentation/.vitepress/theme/components/HomeFinalCta.vue",
+      "findings": []
+    },
+    {
+      "path": "frontend/src/lib/components/BillingBanner.svelte",
+      "findings": ["pricing-copy-changed:medium"]
+    },
+    {
+      "path": "frontend/src/lib/components/auth/PasswordRequirements.svelte",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "frontend/src/lib/password-policy.test.ts",
+      "findings": ["security-file-touched:medium"]
+    },
+    {
+      "path": "frontend/src/lib/password-policy.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "frontend/src/lib/server/session-cookies.ts",
+      "findings": []
+    },
+    {
+      "path": "fixed-price-subscriptions/server/nextjs/app/api/subscriptions/route.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "fixed-price-subscriptions/server/php-slim/index.php",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "spec/fixed_price_e2e_spec.rb",
+      "findings": []
+    },
+    {
+      "path": "spec/fixed_price_server_spec.rb",
+      "findings": []
+    },
+    {
+      "path": "usage-based-subscriptions-legacy/server/dotnet/Configuration/StripeOptions.cs",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "usage-based-subscriptions-legacy/server/php/config.php",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "usage-based-subscriptions/server/dotnet/Models/CreatePriceResponse.cs",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "usage-based-subscriptions/server/php/config.php",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "apps/docs/content/_partials/billing/pricing/pricing_realtime_connections.mdx",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "apps/studio/components/interfaces/Billing/Payment/AddPaymentMethodForm.tsx",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "apps/studio/components/interfaces/Billing/Payment/PaymentMethods/StripePaymentConnection.tsx",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "apps/studio/components/interfaces/Organization/BillingSettings/Subscription/PlanChangeNotes.tsx",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "apps/studio/components/interfaces/Organization/PrivateApps/Apps/ViewAppSheet/ViewAppSheetPermissions.tsx",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "apps/studio/data/database-policies/database-policy-create-mutation.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "apps/studio/data/partners/stripe-projects-confirm-mutation.ts",
+      "findings": []
+    },
+    {
+      "path": "apps/studio/data/subscriptions/org-plans-query.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "apps/studio/data/vault/vault-secret-decrypted-value-query.ts",
+      "findings": []
+    },
+    {
+      "path": "apps/studio/tests/components/Billing/TaxID.utils.test.ts",
+      "findings": ["billing-file-touched:medium", "pricing-copy-changed:low"]
+    },
+    {
+      "path": "apps/ui-library/registry/default/blocks/password-based-auth-nextjs/app/auth/error/page.tsx",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "apps/ui-library/registry/default/blocks/social-auth-react-router/app/routes/login.tsx",
+      "findings": []
+    },
+    {
+      "path": "apps/www/app/pricing/page.tsx",
+      "findings": ["pricing-copy-changed:medium"]
+    },
+    {
+      "path": "apps/www/pages/modules/vector.tsx",
+      "findings": []
+    },
+    {
+      "path": "blocks/vue/registry/default/password-based-auth/nuxtjs/app/pages/auth/error.vue",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "examples/user-management/angular-user-management/src/app/auth/auth.component.ts",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "packages/shared-data/plans.ts",
+      "findings": ["pricing-copy-changed:medium"]
+    },
+    {
+      "path": "wger/core/api/permissions.py",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "wger/core/management/commands/generate-jwt-keys.py",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "wger/core/templates/account/password_reset_from_key_done.html",
+      "findings": []
+    },
+    {
+      "path": "wger/core/tests/api/test_permission_api.py",
+      "findings": []
+    },
+    {
+      "path": "wger/core/tests/test_auth_proxy_middleware.py",
+      "findings": []
+    },
+    {
+      "path": "wger/core/tests/test_trainer_login_account.py",
+      "findings": []
+    },
+    {
+      "path": "wger/exercises/api/permissions.py",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "wger/manager/api/permissions.py",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "wger/software/static/css/landing_page.css",
+      "findings": ["pricing-copy-changed:medium"]
+    },
+    {
+      "path": "wger/utils/jwt_keys.py",
+      "findings": ["auth-file-touched:high"]
+    },
+    {
+      "path": "wger/utils/permissions.py",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "wger/utils/tests/test_jwt_keys.py",
+      "findings": ["auth-file-touched:medium"]
+    },
+    {
+      "path": "app/post-checkout/page.tsx",
+      "findings": [
+        "billing-file-touched:high",
+        "pricing-copy-changed:medium",
+        "public-route-changed:medium"
+      ]
+    },
+    {
+      "path": "app/(shop)/post-checkout/route.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/pages/post-checkout/index.tsx",
+      "findings": [
+        "billing-file-touched:high",
+        "pricing-copy-changed:medium",
+        "public-route-changed:medium"
+      ]
+    },
+    {
+      "path": "src/routes/post-checkout",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": ".gitlab/scripts/checkout-session.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": ".github/scripts/stripe-checkout-test.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": ".github/checkout/handler.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/loans/process-payment.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/loans/payment-processor.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/mortgage/PaymentGateway.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/debt/collect-payment.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "apps/debt-collection/payment-intent.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/loan-servicing/ach-payment.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/savings/payment-transfer.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/loans/repayment.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/budget/payment-webhook.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/calculator/payment.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/forecast/payments.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/loanService/paymentProcessor.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "lib/loans/payment_capture.rb",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/hooks/use-policy.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "src/iam/use-policy.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "infra/eventbridge/event-policy.json",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "src/server/cookie-policy.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "src/authz/usage-policy.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "src/push/subscription-charge.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/realtime/subscriptions/renew.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/notifications/subscription.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "app/api/push-subscription/route.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/feed/subscription.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/topic/subscription-billing-cycle.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/release/plans.ts",
+      "findings": ["pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/api/test-plans/upgrade.ts",
+      "findings": ["pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/payments/calendar-subscription.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "billing/privacy-policy.ts",
+      "findings": ["pricing-copy-changed:medium", "security-file-touched:high"]
+    },
+    {
+      "path": "src\\\\billing\\\\charge.ts",
+      "findings": ["pricing-copy-changed:medium"]
+    },
+    {
+      "path": "SRC/BILLING/x.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/Payments/x.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/PAYMENT/x.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/policy/support-policy.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "src/support/policy.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "src/cache/policy.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "src/error/policy.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "src/use/policy.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "src/event/policy.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "src/forecast/card-payments-term.ts",
+      "previousPath": "src/payments/processor.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/forecast/card-payments-term.ts",
+      "previousPath": "src/loans/payment.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "tests/loans/payment.test.ts",
+      "findings": ["billing-file-touched:medium"]
+    },
+    {
+      "path": "src/loans/payment.ts",
+      "previousPath": "src/loans/payment-old.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/forecasting-service/payment-capture.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/simulation/payment-engine.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/projection/payment-schedule.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/subscription-checkout/x.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/graphql/subscriptions/billing.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/graphql/subscription.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/mailing/subscription.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/newsletter/subscription-payment-handler.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": ".husky/checkout-guard",
+      "findings": [
+        "billing-file-touched:high",
+        "git-hooks-changed:medium",
+        "pricing-copy-changed:medium"
+      ]
+    },
+    {
+      "path": ".githooks/post-checkout",
+      "findings": [
+        "billing-file-touched:high",
+        "git-hooks-changed:medium",
+        "pricing-copy-changed:medium"
+      ]
+    },
+    {
+      "path": "src/checkout/post-checkout",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/checkout/post-checkout/fulfill.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/forecast/card-payments-term.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "tests/forecast/card-payments.test.ts",
+      "findings": ["billing-file-touched:medium"]
+    },
+    {
+      "path": "src/accounts/registered-plans/index.ts",
+      "findings": ["pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/billing/calendar-subscription.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/payments/card-payments.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/api/payments.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/services/paymentService.ts",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/budget/StripePaymentForm.tsx",
+      "findings": ["billing-file-touched:high"]
+    },
+    {
+      "path": "src/push/subscriptions.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/booking/confirmation-policy.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "content/legal/cookie-policy.md",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "docs/contributing/ai-usage-policy.md",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "src/authz/use-policy.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "src/policies/usage-policy.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "src/checkout/post-checkout-survey.tsx",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/budget/checkout.ts",
+      "findings": ["billing-file-touched:high", "pricing-copy-changed:medium"]
+    },
+    {
+      "path": "app/pricing/meal-plans.tsx",
+      "findings": ["pricing-copy-changed:medium"]
+    },
+    {
+      "path": "src/security/privacy-policy.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "src/lib/content-security-policy.ts",
+      "findings": ["security-file-touched:high"]
+    },
+    {
+      "path": "supabase/rls-policies.sql",
+      "findings": ["security-file-touched:high"]
+    }
+  ]
+}

@@ -9,6 +9,14 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- `auth-file-touched`, `billing-file-touched`, and `security-file-touched` also match listed words in the path, so `oauth-client.service.ts`, `RemoteUserGuard.php` under `Authentication/`, `auth.middleware.ts`, `SignIn.tsx`, `stripe_event_handler_job.rb`, `app/models/provider/stripe.rb`, `PayPalButton.tsx`, `billings_controller.rb`, `EncryptCookies.php`, and `rbac-roles.ts` are now reported. A listed word must equal a whole word of the path, split at punctuation and camelCase (`StripedRow`, `author`, and `securities` do not match); only a few word pairs, such as sign+in and pay+pal, are joined. The existing path patterns are unchanged and still match inside longer words. Pull requests that touch these files now get findings they did not get before. `docs/SCORING.md` lists the words.
+
+### Fixed
+
+- Some sensitive-area keywords that name something else are no longer reported (#70): a calendar, GraphQL, or push `subscription` (`features/calendar-subscription/`, `graphqlSubscriptions.ts`), domain `plans` (`registered-plans/`, `meal_plans.py`, `query-plans.mdx`), a legal `policy` (`privacy-policy.md`, `acceptable-use-policy.md`), and `checkout` in a path that the CI or git-hooks rules report (`.husky/post-checkout`, `.github/actions/cache-checkout/`). The word that decides must come right before the keyword in the same path segment, and the skip applies only when nothing else in the path matches a sensitive area. A git hook named `post-checkout` is now reported by `git-hooks-changed` at medium instead of `billing-file-touched` at high. `docs/SCORING.md` lists the words and shows how to `ignore` the paths the rules cannot tell apart, such as payment files in a budgeting app.
+
 ## [1.1.1] - 2026-12-19
 
 ### Fixed

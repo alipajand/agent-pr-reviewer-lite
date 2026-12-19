@@ -1,0 +1,90 @@
+# Paths that must keep at least the findings and severities the reference
+# build reported (see scripts/bench-baseline.mjs). One path per line;
+# `new <- old` is a rename. Sensitive-labeled paths from bench/paths.json are
+# checked too and need not be repeated here.
+#
+# From the review of keyword context (issue #70): look-alikes of skipped
+# keywords that are plausibly sensitive code.
+app/post-checkout/page.tsx
+app/(shop)/post-checkout/route.ts
+src/pages/post-checkout/index.tsx
+src/routes/post-checkout
+.gitlab/scripts/checkout-session.ts
+.github/scripts/stripe-checkout-test.ts
+.github/checkout/handler.ts
+src/loans/process-payment.ts
+src/loans/payment-processor.ts
+src/mortgage/PaymentGateway.ts
+src/debt/collect-payment.ts
+apps/debt-collection/payment-intent.ts
+src/loan-servicing/ach-payment.ts
+src/savings/payment-transfer.ts
+src/loans/repayment.ts
+src/budget/payment-webhook.ts
+src/calculator/payment.ts
+src/forecast/payments.ts
+src/loanService/paymentProcessor.ts
+lib/loans/payment_capture.rb
+src/hooks/use-policy.ts
+src/iam/use-policy.ts
+infra/eventbridge/event-policy.json
+src/server/cookie-policy.ts
+src/authz/usage-policy.ts
+src/push/subscription-charge.ts
+src/realtime/subscriptions/renew.ts
+src/notifications/subscription.ts
+app/api/push-subscription/route.ts
+src/feed/subscription.ts
+src/topic/subscription-billing-cycle.ts
+src/release/plans.ts
+src/api/test-plans/upgrade.ts
+src/payments/calendar-subscription.ts
+billing/privacy-policy.ts
+src\\billing\\charge.ts
+SRC/BILLING/x.ts
+src/Payments/x.ts
+src/PAYMENT/x.ts
+src/policy/support-policy.ts
+src/support/policy.ts
+src/cache/policy.ts
+src/error/policy.ts
+src/use/policy.ts
+src/event/policy.ts
+src/forecast/card-payments-term.ts <- src/payments/processor.ts
+src/forecast/card-payments-term.ts <- src/loans/payment.ts
+tests/loans/payment.test.ts
+src/loans/payment.ts <- src/loans/payment-old.ts
+src/forecasting-service/payment-capture.ts
+src/simulation/payment-engine.ts
+src/projection/payment-schedule.ts
+src/subscription-checkout/x.ts
+src/graphql/subscriptions/billing.ts
+src/graphql/subscription.ts
+src/mailing/subscription.ts
+src/newsletter/subscription-payment-handler.ts
+.husky/checkout-guard
+.githooks/post-checkout
+src/checkout/post-checkout
+src/checkout/post-checkout/fulfill.ts
+# Issue #70 examples and close variants
+src/forecast/card-payments-term.ts
+tests/forecast/card-payments.test.ts
+src/accounts/registered-plans/index.ts
+src/billing/calendar-subscription.ts
+src/payments/card-payments.ts
+src/api/payments.ts
+src/services/paymentService.ts
+src/budget/StripePaymentForm.tsx
+# Keyword look-alikes that must not be skipped
+src/push/subscriptions.ts
+src/booking/confirmation-policy.ts
+content/legal/cookie-policy.md
+docs/contributing/ai-usage-policy.md
+src/authz/use-policy.ts
+src/policies/usage-policy.ts
+src/checkout/post-checkout-survey.tsx
+src/budget/checkout.ts
+app/pricing/meal-plans.tsx
+src/security/privacy-policy.ts
+src/lib/content-security-policy.ts
+supabase/rls-policies.sql

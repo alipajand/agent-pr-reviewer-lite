@@ -1,0 +1,2571 @@
+[
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": ".husky/post-checkout",
+    "label": "not-sensitive",
+    "reason": "git post-checkout hook (git-hooks rule covers it)"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/component-library/src/icons/v1/BorderNone.tsx",
+    "label": "not-sensitive",
+    "reason": "icon"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/desktop-client/src/auth/AuthProvider.tsx",
+    "label": "sensitive-auth",
+    "reason": "client auth provider"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/desktop-client/src/auth/ProtectedRoute.tsx",
+    "label": "sensitive-auth",
+    "reason": "authenticated route guard"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/desktop-client/src/components/payees/ManagePayeesPage.tsx",
+    "label": "not-sensitive",
+    "reason": "budget payees UI (finance domain)"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/desktop-client/src/components/warnings/useEncryptionKeyWarning.tsx",
+    "label": "not-sensitive",
+    "reason": "UI warning banner"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/desktop-client/src/hooks/useCursorPosition.ts",
+    "label": "not-sensitive",
+    "reason": "editor hook"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/desktop-electron/security.ts",
+    "label": "sensitive-security",
+    "reason": "Electron security settings"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/docs/docs/contributing/ai-usage-policy.md",
+    "label": "not-sensitive",
+    "reason": "contributor AI-usage policy doc"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/docs/docs/privacy-policy.md",
+    "label": "not-sensitive",
+    "reason": "privacy policy (legal copy)"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/loot-core/src/server/auth/app.test.ts",
+    "label": "sensitive-auth",
+    "reason": "server auth tests"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/loot-core/src/server/encryption/encryption-internals.api.ts",
+    "label": "sensitive-security",
+    "reason": "end-to-end encryption internals"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/loot-core/src/server/encryption/index.ts",
+    "label": "sensitive-security",
+    "reason": "encryption module"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/loot-core/src/server/payees/app.test.ts",
+    "label": "not-sensitive",
+    "reason": "payees server tests (finance domain)"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/mobile-client/android/app/src/debug/res/xml/network_security_config.xml",
+    "label": "sensitive-security",
+    "reason": "Android network security config"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/mobile-client/ios/App/fastlane/metadata/en-GB/marketing_url.txt",
+    "label": "uncertain",
+    "reason": "app store metadata URL"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/sync-server/src/accounts/password.test.ts",
+    "label": "sensitive-auth",
+    "reason": "password account tests"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/sync-server/src/app-cors-proxy.ts",
+    "label": "sensitive-security",
+    "reason": "CORS proxy server"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/sync-server/src/app-enablebanking/tests/configure-permissions.test.ts",
+    "label": "sensitive-security",
+    "reason": "bank-sync consent permissions test"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/sync-server/src/app-enablebanking/utils/jwt.ts",
+    "label": "sensitive-auth",
+    "reason": "JWT signing for bank API"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "packages/sync-server/src/app-gocardless/banks/bancsabadell_bsabesbbb.ts",
+    "label": "not-sensitive",
+    "reason": "bank-sync adapter"
+  },
+  {
+    "repo": "actualbudget/actual",
+    "sha": "078f5c1a713193def2cfe6e3f60fb03482707faf",
+    "path": "upcoming-release-notes/migrate-sync-server-cors-proxy-ts.md",
+    "label": "not-sensitive",
+    "reason": "release note"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "VERSIONING_POLICY.md",
+    "label": "not-sensitive",
+    "reason": "versioning policy doc"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "docs/source/api/link/apollo-link-subscriptions.mdx",
+    "label": "not-sensitive",
+    "reason": "GraphQL subscription docs"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "docs/source/api/react/useSubscription.mdx",
+    "label": "not-sensitive",
+    "reason": "GraphQL subscription docs"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "docs/source/data/subscriptions.mdx",
+    "label": "not-sensitive",
+    "reason": "GraphQL subscriptions docs"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "integration-tests/type-tests/defaultOptions/mutate/errorPolicyAll/index.ts",
+    "label": "not-sensitive",
+    "reason": "GraphQL errorPolicy type test"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "integration-tests/type-tests/defaultOptions/mutate/errorPolicyNone/index.ts",
+    "label": "not-sensitive",
+    "reason": "GraphQL errorPolicy type test"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "integration-tests/type-tests/defaultOptions/query/errorPolicyNone/index.ts",
+    "label": "not-sensitive",
+    "reason": "GraphQL errorPolicy type test"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "integration-tests/type-tests/defaultOptions/watchQuery/errorPolicyIgnore/index.ts",
+    "label": "not-sensitive",
+    "reason": "GraphQL errorPolicy type test"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "src/__tests__/graphqlSubscriptions.ts",
+    "label": "not-sensitive",
+    "reason": "GraphQL subscriptions test"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "src/__tests__/local-state/subscriptions.ts",
+    "label": "not-sensitive",
+    "reason": "GraphQL subscription test"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "src/__tests__/subscribeToMore.ts",
+    "label": "not-sensitive",
+    "reason": "GraphQL subscribeToMore test"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "src/link/subscriptions/index.ts",
+    "label": "not-sensitive",
+    "reason": "GraphQL subscription link"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "src/local-state/__tests__/LocalState/subscriptions.test.ts",
+    "label": "not-sensitive",
+    "reason": "GraphQL subscription test"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "src/react/hooks/useSubscription.ts",
+    "label": "not-sensitive",
+    "reason": "GraphQL subscription hook"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "src/react/internal/cache/QueryReference.ts",
+    "label": "not-sensitive",
+    "reason": "cache internals"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "src/react/ssr/__tests__/autoDisposeTimer.test.tsx",
+    "label": "not-sensitive",
+    "reason": "SSR test"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "src/testing/core/mocking/mockSubscriptionLink.ts",
+    "label": "not-sensitive",
+    "reason": "GraphQL subscription mock"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "src/testing/internal/multipart/mockMultipartSubscriptionStream.ts",
+    "label": "not-sensitive",
+    "reason": "GraphQL subscription test helper"
+  },
+  {
+    "repo": "apollographql/apollo-client",
+    "sha": "1f00afc4cb02471b8ef16b57d72445fbfae38114",
+    "path": "src/utilities/subscriptions/relay/index.ts",
+    "label": "not-sensitive",
+    "reason": "GraphQL subscription utility"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": ".github/actions/cache-checkout/action.yml",
+    "label": "not-sensitive",
+    "reason": "git checkout CI action (CI rule covers it)"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "apps/api/v2/src/modules/auth/guards/permissions/permissions.guard.ts",
+    "label": "sensitive-security",
+    "reason": "API permission guard"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "apps/api/v2/src/modules/auth/oauth2/inputs/authorize.input.ts",
+    "label": "sensitive-auth",
+    "reason": "OAuth authorize input"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "apps/api/v2/src/modules/auth/strategies/api-auth/api-auth.strategy.e2e-spec.ts",
+    "label": "sensitive-auth",
+    "reason": "API auth strategy test"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "apps/api/v2/src/modules/oauth-clients/services/oauth-clients-users.service.ts",
+    "label": "sensitive-auth",
+    "reason": "OAuth client users service"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "apps/api/v2/src/modules/webhooks/outputs/webhook.output.ts",
+    "label": "not-sensitive",
+    "reason": "webhook output type"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "apps/api/v2/src/platform/event-types/event-types_2024_06_14/transformers/api-to-internal/confirmation-policy.ts",
+    "label": "not-sensitive",
+    "reason": "booking confirmation setting transformer"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "apps/web/app/(use-page-wrapper)/auth/oauth2/authorize/page.tsx",
+    "label": "sensitive-auth",
+    "reason": "OAuth authorize page"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "apps/web/app/(use-page-wrapper)/onboarding/personal/calendar/page.tsx",
+    "label": "not-sensitive",
+    "reason": "onboarding page"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "apps/web/app/(use-page-wrapper)/payment/[uid]/page.tsx",
+    "label": "sensitive-billing",
+    "reason": "booking payment page"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "apps/web/components/apps/btcpayserver/BtcpayPaymentComponent.tsx",
+    "label": "sensitive-billing",
+    "reason": "BTCPay payment component"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "apps/web/components/apps/paypal/PaypalPaymentComponent.tsx",
+    "label": "sensitive-billing",
+    "reason": "PayPal payment component"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "apps/web/modules/auth/verify-email-change-view.tsx",
+    "label": "sensitive-auth",
+    "reason": "email change verification"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "apps/web/modules/bookings/hooks/usePaymentStatus.ts",
+    "label": "sensitive-billing",
+    "reason": "booking payment status hook"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "apps/web/modules/users/components/UserTable/EditSheet/EditUserForm.tsx",
+    "label": "not-sensitive",
+    "reason": "user edit form"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "apps/web/modules/webhooks/views/webhook-form-header.tsx",
+    "label": "not-sensitive",
+    "reason": "webhook form UI"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "apps/web/pages/api/auth/[...nextauth].ts",
+    "label": "sensitive-auth",
+    "reason": "NextAuth route handler"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "apps/web/pages/api/integrations/paypal/webhook.ts",
+    "label": "sensitive-billing",
+    "reason": "PayPal payment webhook handler"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "apps/web/playwright/oauth/oauth-refresh-tokens.e2e.ts",
+    "label": "sensitive-auth",
+    "reason": "OAuth refresh token e2e test"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "packages/app-store/stripepayment/lib/client/getStripe.ts",
+    "label": "sensitive-billing",
+    "reason": "Stripe client"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "packages/app-store/stripepayment/lib/getCustomerAndCheckoutSession.ts",
+    "label": "sensitive-billing",
+    "reason": "Stripe checkout session"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "packages/app-store/stripepayment/lib/server.ts",
+    "label": "sensitive-billing",
+    "reason": "Stripe payment app server code"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "packages/app-store/stripepayment/lib/services/factory/BillingPortalServiceFactory.ts",
+    "label": "sensitive-billing",
+    "reason": "Stripe billing portal service"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "packages/features/auth/lib/signJwt.ts",
+    "label": "sensitive-auth",
+    "reason": "JWT signing for auth"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "packages/features/auth/signup/utils/createOrUpdateMemberships.ts",
+    "label": "sensitive-auth",
+    "reason": "signup flow"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "packages/features/bookings/lib/payment/processPaymentRefund.ts",
+    "label": "sensitive-billing",
+    "reason": "payment refund processing"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "packages/features/calendar-subscription/README.md",
+    "label": "not-sensitive",
+    "reason": "calendar push-subscription feature docs, not billing"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "packages/features/calendar-subscription/lib/cache/__tests__/CalendarCacheEventRepository.test.ts",
+    "label": "not-sensitive",
+    "reason": "calendar sync cache test, not billing"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "packages/features/credentials/services/CredentialAccessService.ts",
+    "label": "sensitive-security",
+    "reason": "access checks for stored credentials"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "packages/features/webhooks/lib/dto/types.ts",
+    "label": "not-sensitive",
+    "reason": "webhook types"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "packages/features/webhooks/lib/scheduleTrigger.ts",
+    "label": "not-sensitive",
+    "reason": "webhook scheduling"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "packages/lib/auth/hashPassword.ts",
+    "label": "sensitive-auth",
+    "reason": "password hashing"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "packages/platform/atoms/event-types/payments/PaymentForm.tsx",
+    "label": "sensitive-billing",
+    "reason": "booking payment form"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "packages/platform/enums/event-types/confirmation-policy.enum.ts",
+    "label": "not-sensitive",
+    "reason": "booking confirmation setting, not access policy"
+  },
+  {
+    "repo": "calcom/cal.com",
+    "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+    "path": "packages/trpc/server/routers/viewer/auth/verifyPassword.handler.ts",
+    "label": "sensitive-auth",
+    "reason": "password verification handler"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "app/Console/Commands/Upgrade/UpgradeSkeleton.php.stub",
+    "label": "not-sensitive",
+    "reason": "upgrade stub"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "app/Events/Model/Subscription/SubscriptionsAreOverdueForPayment.php",
+    "label": "not-sensitive",
+    "reason": "user-tracked recurring bills (finance domain)"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "app/Events/Security/User/UserFailedLoginAttempt.php",
+    "label": "sensitive-security",
+    "reason": "failed login security event"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "app/Events/Security/User/UserHasGeneratedNewBackupCodes.php",
+    "label": "sensitive-auth",
+    "reason": "MFA backup code event"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "app/Events/Security/User/UserSuccessfullyLoggedIn.php",
+    "label": "sensitive-security",
+    "reason": "security event on login"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "app/Http/Controllers/Bill/EditController.php",
+    "label": "not-sensitive",
+    "reason": "user-tracked bills (finance domain)"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "app/Http/Middleware/EncryptCookies.php",
+    "label": "sensitive-security",
+    "reason": "cookie encryption middleware"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "app/Http/Middleware/SecureHeaders.php",
+    "label": "sensitive-security",
+    "reason": "security headers middleware"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "app/Listeners/Security/User/NotifiesUserAboutFewCodesLeft.php",
+    "label": "sensitive-auth",
+    "reason": "MFA backup code listener"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "app/Notifications/Security/MFABackupNoLeftNotification.php",
+    "label": "sensitive-auth",
+    "reason": "MFA backup code notification"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "app/Notifications/User/NewAccessToken.php",
+    "label": "uncertain",
+    "reason": "notification about a new access token"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "app/Support/Authentication/RemoteUserGuard.php",
+    "label": "sensitive-auth",
+    "reason": "remote user auth guard"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "app/Support/Request/ValidatesWebhooks.php",
+    "label": "not-sensitive",
+    "reason": "webhook request validation"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "app/Transformers/PiggyBankTransformer.php",
+    "label": "not-sensitive",
+    "reason": "piggy bank transformer (finance domain)"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "config/session.php",
+    "label": "sensitive-auth",
+    "reason": "session configuration"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "database/seeders/PermissionSeeder.php",
+    "label": "sensitive-security",
+    "reason": "seeds permission roles"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "resources/assets/v3/js/api/model/subscription/put.js",
+    "label": "not-sensitive",
+    "reason": "user-tracked recurring bill API client (finance domain)"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "resources/assets/v3/js/pages/subscriptions/index.js",
+    "label": "not-sensitive",
+    "reason": "user-tracked recurring bills page (finance domain)"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "resources/assets/v3/js/pages/webhooks/shared/load-responses.js",
+    "label": "not-sensitive",
+    "reason": "webhook UI"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "resources/views/auth/mfa.blade.php",
+    "label": "sensitive-auth",
+    "reason": "MFA view"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "resources/views/components/lists/subscriptions.blade.php",
+    "label": "not-sensitive",
+    "reason": "user-tracked recurring bills list (finance domain)"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "resources/views/partials/form/transaction/subscription.blade.php",
+    "label": "not-sensitive",
+    "reason": "user-tracked recurring bill form (finance domain)"
+  },
+  {
+    "repo": "firefly-iii/firefly-iii",
+    "sha": "e7809ded21e76ead536eaa0f7866873effd16082",
+    "path": "resources/views/webhooks/create.blade.php",
+    "label": "not-sensitive",
+    "reason": "webhook UI"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "app/controllers/api/v1/plans/charges_controller.rb",
+    "label": "sensitive-billing",
+    "reason": "billing plan charges API"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "app/controllers/api/v1/x402/invoice_payments_controller.rb",
+    "label": "sensitive-billing",
+    "reason": "invoice payment API"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "app/controllers/concerns/raw_payment_term_params.rb",
+    "label": "sensitive-billing",
+    "reason": "invoice payment term params"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "app/graphql/resolvers/version_resolver.rb",
+    "label": "not-sensitive",
+    "reason": "version resolver"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "app/graphql/types/charge_models/graduated_percentage_range.rb",
+    "label": "sensitive-billing",
+    "reason": "charge model pricing logic"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "app/graphql/types/charges/create_input.rb",
+    "label": "sensitive-billing",
+    "reason": "charge create input"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "app/graphql/types/pricing_unit_usages/object.rb",
+    "label": "sensitive-billing",
+    "reason": "pricing unit usage type"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "app/jobs/clock/refresh_draft_invoices_job.rb",
+    "label": "sensitive-billing",
+    "reason": "draft invoice refresh job"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "app/jobs/integrations/aggregator/invoices/hubspot/create_job.rb",
+    "label": "sensitive-billing",
+    "reason": "invoice sync job (billing engine)"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "app/jobs/payment_provider_customers/stripe_checkout_url_job.rb",
+    "label": "sensitive-billing",
+    "reason": "Stripe checkout URL job"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "app/jobs/payment_receipts/create_job.rb",
+    "label": "sensitive-billing",
+    "reason": "payment receipt job"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "app/jobs/send_webhook_job.rb",
+    "label": "not-sensitive",
+    "reason": "webhook delivery job"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "app/services/copy_to_production/items/pricing_unit_item.rb",
+    "label": "sensitive-billing",
+    "reason": "pricing unit copy (billing engine)"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "app/services/integrations/aggregator/contacts/fetch_quickbooks_sync_token_service.rb",
+    "label": "not-sensitive",
+    "reason": "accounting integration sync token"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "app/services/subscriptions/validate_service.rb",
+    "label": "sensitive-billing",
+    "reason": "subscription validation (billing engine)"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "app/services/webhooks/billable_metrics/deleted_service.rb",
+    "label": "sensitive-billing",
+    "reason": "billable metric webhook"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "app/services/webhooks/coupons/created_service.rb",
+    "label": "sensitive-billing",
+    "reason": "coupon webhook"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "spec/graphql/types/data_api/mrrs/plans/collection_spec.rb",
+    "label": "sensitive-billing",
+    "reason": "MRR-by-plan billing analytics spec"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "spec/scenarios/analytics/customer_cache_invalidation_spec.rb",
+    "label": "not-sensitive",
+    "reason": "cache invalidation spec"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "spec/serializers/e_invoices/cii/trade_settlement_payment_spec.rb",
+    "label": "sensitive-billing",
+    "reason": "e-invoice payment serializer spec"
+  },
+  {
+    "repo": "getlago/lago-api",
+    "sha": "ceb06d3389afeeed6872636cec87efaf98ef1caf",
+    "path": "spec/services/webhooks/subscriptions/usage_thresholds_reached_service_spec.rb",
+    "label": "sensitive-billing",
+    "reason": "subscription usage threshold webhook spec"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/api/src/app/endpoints/auth/auth.controller.ts",
+    "label": "sensitive-auth",
+    "reason": "auth controller"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/api/src/app/endpoints/auth/exchange-oauth-login-code.dto.ts",
+    "label": "sensitive-auth",
+    "reason": "OAuth login code exchange"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/api/src/app/endpoints/auth/google.strategy.ts",
+    "label": "sensitive-auth",
+    "reason": "Google login strategy"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/api/src/app/endpoints/auth/oidc-state.store.spec.ts",
+    "label": "sensitive-auth",
+    "reason": "OIDC state store test"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/api/src/app/endpoints/auth/web-auth.service.ts",
+    "label": "sensitive-auth",
+    "reason": "WebAuthn service"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/api/src/app/endpoints/oauth/oauth-client.service.spec.ts",
+    "label": "sensitive-auth",
+    "reason": "OAuth client service test"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/api/src/app/endpoints/subscription/create-stripe-checkout-session.dto.ts",
+    "label": "sensitive-billing",
+    "reason": "Stripe checkout session input"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/api/src/app/endpoints/subscription/redeem-coupon.dto.ts",
+    "label": "sensitive-billing",
+    "reason": "coupon redemption for subscriptions"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/api/src/app/endpoints/subscription/subscription.module.ts",
+    "label": "sensitive-billing",
+    "reason": "product subscription module"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-manual-buy-with-market-price-between-chart-dates.spec.ts",
+    "label": "not-sensitive",
+    "reason": "portfolio calculator test"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/api/src/helper/bearer-token.helper.spec.ts",
+    "label": "sensitive-auth",
+    "reason": "bearer token parsing test"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/api/src/helper/security-headers.helper.spec.ts",
+    "label": "sensitive-security",
+    "reason": "security headers helper test"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/api/src/services/subscription/subscription.service.ts",
+    "label": "sensitive-billing",
+    "reason": "product subscription service (Stripe)"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/client/src/app/pages/about/privacy-policy/privacy-policy-page.component.ts",
+    "label": "not-sensitive",
+    "reason": "privacy policy page (legal copy)"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/client/src/app/pages/landing/landing-page.component.ts",
+    "label": "pricing-copy",
+    "reason": "landing page"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/client/src/app/pages/landing/landing-page.routes.ts",
+    "label": "pricing-copy",
+    "reason": "landing page routes"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.component.ts",
+    "label": "sensitive-auth",
+    "reason": "OAuth authorize page"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html",
+    "label": "sensitive-auth",
+    "reason": "OAuth authorize page"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "apps/client/src/app/pages/pricing/pricing-page.html",
+    "label": "pricing-copy",
+    "reason": "pricing page"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "libs/common/src/lib/interfaces/responses/oauth-response.interface.ts",
+    "label": "sensitive-auth",
+    "reason": "OAuth response type"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "libs/common/src/lib/interfaces/subscription-offer.interface.ts",
+    "label": "sensitive-billing",
+    "reason": "subscription offer type"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "libs/ui/src/lib/notifications/notification.module.ts",
+    "label": "not-sensitive",
+    "reason": "notification module"
+  },
+  {
+    "repo": "ghostfolio/ghostfolio",
+    "sha": "69669475298bc37e9e9316dae4ca66ac968c9be0",
+    "path": "test/import/not-ok/invalid-type.json",
+    "label": "not-sensitive",
+    "reason": "import fixture"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "authz/policy/common/src/main/java/org/keycloak/authorization/policy/provider/permission/UMAPolicyProvider.java",
+    "label": "sensitive-security",
+    "reason": "UMA authorization policy provider"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "core/src/main/java/org/keycloak/sdjwt/DecoyArrayElement.java",
+    "label": "sensitive-auth",
+    "reason": "SD-JWT element"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "core/src/main/java/org/keycloak/sdjwt/Disclosable.java",
+    "label": "sensitive-auth",
+    "reason": "SD-JWT disclosure"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "core/src/main/java/org/keycloak/sdjwt/SdJwtClaimFactory.java",
+    "label": "sensitive-auth",
+    "reason": "SD-JWT claim factory"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "core/src/test/resources/sdjwt/s6.1-issuer-payload.json",
+    "label": "sensitive-auth",
+    "reason": "SD-JWT test payload"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "docs/guides/observability/partials/histogram_note_http.adoc",
+    "label": "not-sensitive",
+    "reason": "observability docs"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "federation/sssd/src/main/java/org/jvnet/libpam/impl/LinuxPasswd.java",
+    "label": "sensitive-auth",
+    "reason": "PAM password lookup"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "js/apps/admin-ui/src/authentication/components/EditFlow.tsx",
+    "label": "sensitive-auth",
+    "reason": "authentication flow editor"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "server-spi-private/src/main/java/org/keycloak/authorization/fgap/evaluation/partial/ScopeRestrictedPolicy.java",
+    "label": "sensitive-security",
+    "reason": "authorization policy evaluation"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "server-spi-private/src/main/java/org/keycloak/models/UserSessionProviderFactory.java",
+    "label": "sensitive-auth",
+    "reason": "user session provider"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "server-spi-private/src/main/java/org/keycloak/policy/SpecialCharsPasswordPolicyProviderFactory.java",
+    "label": "sensitive-auth",
+    "reason": "password policy provider"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "services/src/main/java/org/keycloak/authentication/authenticators/x509/UserIdentityToModelMapper.java",
+    "label": "sensitive-auth",
+    "reason": "X.509 authenticator"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "services/src/main/java/org/keycloak/protocol/oid4vc/issuance/credentialbuilder/CredentialBuilderException.java",
+    "label": "uncertain",
+    "reason": "verifiable credential builder exception"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "services/src/main/java/org/keycloak/services/clientregistration/policy/impl/ClientDisabledClientRegistrationPolicy.java",
+    "label": "sensitive-security",
+    "reason": "client registration policy"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "services/src/main/java/org/keycloak/services/resources/admin/fgap/RolePermissionsV2.java",
+    "label": "sensitive-security",
+    "reason": "role permissions"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "tests/base/src/test/java/org/keycloak/tests/admin/AdminConsoleLandingPageTest.java",
+    "label": "not-sensitive",
+    "reason": "admin console landing page test"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "tests/base/src/test/java/org/keycloak/tests/admin/authentication/FlowTest.java",
+    "label": "sensitive-auth",
+    "reason": "authentication flow test"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "tests/base/src/test/java/org/keycloak/tests/oauth/JWTAuthorizationGrantTest.java",
+    "label": "sensitive-auth",
+    "reason": "JWT authorization grant test"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "tests/base/src/test/java/org/keycloak/tests/workflow/activation/UserDisabledByLockoutWorkflowTest.java",
+    "label": "sensitive-auth",
+    "reason": "account lockout workflow test"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "tests/conformance/src/test/java/org/keycloak/tests/conformance/oidclogout/OidcBackchannelLogoutTest.java",
+    "label": "sensitive-auth",
+    "reason": "OIDC logout test"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/forms/LoginHotpTest.java",
+    "label": "sensitive-auth",
+    "reason": "HOTP login test"
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "sha": "dcb5aa68085ecb153a4b5fd257ceade14bf21c26",
+    "path": "testsuite/integration-arquillian/tests/base/src/test/resources/authorization-test/keycloak-with-jwt-es512-authentication.json",
+    "label": "sensitive-auth",
+    "reason": "JWT authentication test config"
+  },
+  {
+    "repo": "killbill/killbill",
+    "sha": "ff0dfcf7d5406ae31ab88e87e5754ed940f36e36",
+    "path": "api/src/main/java/org/killbill/billing/events/BlockingTransitionInternalEvent.java",
+    "label": "uncertain",
+    "reason": "entitlement blocking event"
+  },
+  {
+    "repo": "killbill/killbill",
+    "sha": "ff0dfcf7d5406ae31ab88e87e5754ed940f36e36",
+    "path": "bin/clean-and-install",
+    "label": "not-sensitive",
+    "reason": "build script"
+  },
+  {
+    "repo": "killbill/killbill",
+    "sha": "ff0dfcf7d5406ae31ab88e87e5754ed940f36e36",
+    "path": "bin/gen_updater.rb",
+    "label": "not-sensitive",
+    "reason": "build script"
+  },
+  {
+    "repo": "killbill/killbill",
+    "sha": "ff0dfcf7d5406ae31ab88e87e5754ed940f36e36",
+    "path": "invoice/src/main/java/org/killbill/billing/invoice/generator/InvoicePruner.java",
+    "label": "sensitive-billing",
+    "reason": "invoice generator"
+  },
+  {
+    "repo": "killbill/killbill",
+    "sha": "ff0dfcf7d5406ae31ab88e87e5754ed940f36e36",
+    "path": "jaxrs/src/main/java/org/killbill/billing/jaxrs/json/AccountEmailJson.java",
+    "label": "not-sensitive",
+    "reason": "account email JSON (only the package name)"
+  },
+  {
+    "repo": "killbill/killbill",
+    "sha": "ff0dfcf7d5406ae31ab88e87e5754ed940f36e36",
+    "path": "jaxrs/src/main/java/org/killbill/billing/jaxrs/resources/NodesInfoResource.java",
+    "label": "not-sensitive",
+    "reason": "cluster nodes API (only the package name)"
+  },
+  {
+    "repo": "killbill/killbill",
+    "sha": "ff0dfcf7d5406ae31ab88e87e5754ed940f36e36",
+    "path": "profiles/killbill/src/test/java/org/killbill/billing/jaxrs/TestTag.java",
+    "label": "not-sensitive",
+    "reason": "tag API test (only the package name)"
+  },
+  {
+    "repo": "killbill/killbill",
+    "sha": "ff0dfcf7d5406ae31ab88e87e5754ed940f36e36",
+    "path": "profiles/killpay/src/main/webapp/css/reset.css",
+    "label": "not-sensitive",
+    "reason": "CSS reset"
+  },
+  {
+    "repo": "killbill/killbill",
+    "sha": "ff0dfcf7d5406ae31ab88e87e5754ed940f36e36",
+    "path": "profiles/killpay/src/main/webapp/lib/jquery-1.8.0.min.js",
+    "label": "not-sensitive",
+    "reason": "vendored JS library"
+  },
+  {
+    "repo": "killbill/killbill",
+    "sha": "ff0dfcf7d5406ae31ab88e87e5754ed940f36e36",
+    "path": "profiles/killpay/src/main/webapp/lib/jquery.slideto.min.js",
+    "label": "not-sensitive",
+    "reason": "vendored JS library"
+  },
+  {
+    "repo": "killbill/killbill",
+    "sha": "ff0dfcf7d5406ae31ab88e87e5754ed940f36e36",
+    "path": "profiles/killpay/src/main/webapp/lib/jquery.wiggle.min.js",
+    "label": "not-sensitive",
+    "reason": "vendored JS library"
+  },
+  {
+    "repo": "killbill/killbill",
+    "sha": "ff0dfcf7d5406ae31ab88e87e5754ed940f36e36",
+    "path": "profiles/killpay/src/main/webapp/lib/object-assign-pollyfill.js",
+    "label": "not-sensitive",
+    "reason": "vendored JS library"
+  },
+  {
+    "repo": "killbill/killbill",
+    "sha": "ff0dfcf7d5406ae31ab88e87e5754ed940f36e36",
+    "path": "profiles/killpay/src/main/webapp/lib/shred.bundle.js",
+    "label": "not-sensitive",
+    "reason": "vendored JS library"
+  },
+  {
+    "repo": "killbill/killbill",
+    "sha": "ff0dfcf7d5406ae31ab88e87e5754ed940f36e36",
+    "path": "subscription/src/main/java/org/killbill/billing/subscription/engine/core/EventListener.java",
+    "label": "sensitive-billing",
+    "reason": "subscription engine listener"
+  },
+  {
+    "repo": "killbill/killbill",
+    "sha": "ff0dfcf7d5406ae31ab88e87e5754ed940f36e36",
+    "path": "subscription/src/main/java/org/killbill/billing/subscription/engine/dao/model/SubscriptionModelDao.java",
+    "label": "sensitive-billing",
+    "reason": "subscription model DAO"
+  },
+  {
+    "repo": "killbill/killbill",
+    "sha": "ff0dfcf7d5406ae31ab88e87e5754ed940f36e36",
+    "path": "util/src/main/java/org/killbill/billing/util/broadcast/dao/BroadcastModelDao.java",
+    "label": "not-sensitive",
+    "reason": "cluster broadcast DAO (only the org.killbill.billing package name)"
+  },
+  {
+    "repo": "killbill/killbill",
+    "sha": "ff0dfcf7d5406ae31ab88e87e5754ed940f36e36",
+    "path": "util/src/main/java/org/killbill/billing/util/globallocker/LockerType.java",
+    "label": "not-sensitive",
+    "reason": "global lock types (only the package name)"
+  },
+  {
+    "repo": "killbill/killbill",
+    "sha": "ff0dfcf7d5406ae31ab88e87e5754ed940f36e36",
+    "path": "util/src/main/java/org/killbill/billing/util/security/shiro/realm/KillBillCognitoRealm.java",
+    "label": "sensitive-auth",
+    "reason": "Cognito authentication realm"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "app/controllers/securities_controller.rb",
+    "label": "not-sensitive",
+    "reason": "traded securities lookup (finance domain)"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "app/controllers/sessions_controller.rb",
+    "label": "sensitive-auth",
+    "reason": "sign-in sessions controller"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "app/controllers/settings/api_keys_controller.rb",
+    "label": "sensitive-auth",
+    "reason": "API key management"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "app/controllers/settings/billings_controller.rb",
+    "label": "sensitive-billing",
+    "reason": "billing settings controller"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "app/controllers/subscriptions_controller.rb",
+    "label": "sensitive-billing",
+    "reason": "product subscriptions controller"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "app/jobs/stripe_event_handler_job.rb",
+    "label": "sensitive-billing",
+    "reason": "Stripe event handler"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "app/models/plaid_entry/processor.rb",
+    "label": "not-sensitive",
+    "reason": "bank transaction processor (finance domain)"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "app/models/provider/stripe.rb",
+    "label": "sensitive-billing",
+    "reason": "Stripe provider"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "app/models/security/health_checker.rb",
+    "label": "not-sensitive",
+    "reason": "traded security health check (finance domain)"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "app/models/security/price.rb",
+    "label": "not-sensitive",
+    "reason": "price of a traded security (finance domain)"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "app/models/security/provided.rb",
+    "label": "not-sensitive",
+    "reason": "traded security data provider (finance domain)"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "app/models/session.rb",
+    "label": "sensitive-auth",
+    "reason": "user session model"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "app/models/subscription.rb",
+    "label": "sensitive-billing",
+    "reason": "product subscription model (Stripe)"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "app/views/cryptos/edit.html.erb",
+    "label": "not-sensitive",
+    "reason": "crypto holding edit page (finance domain)"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "app/views/doorkeeper/authorized_applications/index.html.erb",
+    "label": "sensitive-auth",
+    "reason": "OAuth authorized applications page"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "app/views/password_resets/new.html.erb",
+    "label": "sensitive-auth",
+    "reason": "password reset page"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "app/views/subscriptions/_plan_choice.html.erb",
+    "label": "pricing-copy",
+    "reason": "plan selection page"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "config/initializers/content_security_policy.rb",
+    "label": "sensitive-security",
+    "reason": "Content-Security-Policy header config"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "config/initializers/doorkeeper_csrf_protection.rb",
+    "label": "sensitive-security",
+    "reason": "CSRF protection for OAuth provider"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "config/initializers/permissions_policy.rb",
+    "label": "sensitive-security",
+    "reason": "Permissions-Policy header config"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "test/controllers/api/v1/base_controller_test.rb",
+    "label": "uncertain",
+    "reason": "API base controller test"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "test/controllers/settings/billings_controller_test.rb",
+    "label": "sensitive-billing",
+    "reason": "billing settings controller test"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "test/controllers/subscriptions_controller_test.rb",
+    "label": "sensitive-billing",
+    "reason": "product subscriptions controller test"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "test/mailers/previews/password_mailer_preview.rb",
+    "label": "sensitive-auth",
+    "reason": "password mailer preview"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "test/models/plaid_account/investments/security_resolver_test.rb",
+    "label": "not-sensitive",
+    "reason": "resolves traded securities (finance domain)"
+  },
+  {
+    "repo": "maybe-finance/maybe",
+    "sha": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+    "path": "test/models/provider/stripe/subscription_event_processor_test.rb",
+    "label": "sensitive-billing",
+    "reason": "Stripe subscription event processor test"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "frontend/app/composables/recipes/use-recipe-permissions.ts",
+    "label": "sensitive-security",
+    "reason": "recipe permission checks"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "frontend/app/composables/use-auth-backend.ts",
+    "label": "sensitive-auth",
+    "reason": "auth backend composable"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "frontend/app/composables/use-passwords.ts",
+    "label": "sensitive-auth",
+    "reason": "password composable"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "frontend/eslint-rules/security-rules.test.ts",
+    "label": "uncertain",
+    "reason": "custom lint security rule tests"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "mealie/alembic/versions/2024-09-18-14.52.55_1fe4bd37ccc8_add_households_filter_to_meal_plans.py",
+    "label": "not-sensitive",
+    "reason": "meal plans schema change, not pricing"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "mealie/core/security/hasher.py",
+    "label": "sensitive-auth",
+    "reason": "password hasher"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "mealie/core/security/providers/ldap_provider.py",
+    "label": "sensitive-auth",
+    "reason": "LDAP auth provider"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "mealie/core/security/providers/reverse_proxy_provider.py",
+    "label": "sensitive-auth",
+    "reason": "reverse proxy auth provider"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "mealie/routes/_base/permissions.py",
+    "label": "sensitive-security",
+    "reason": "route permissions"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "mealie/routes/auth/auth_cache.py",
+    "label": "sensitive-auth",
+    "reason": "auth cache"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "mealie/routes/households/controller_mealplan_rules.py",
+    "label": "not-sensitive",
+    "reason": "meal plan rules controller"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "mealie/services/scheduler/tasks/purge_expired_share_tokens.py",
+    "label": "uncertain",
+    "reason": "expired share token purge"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "tests/integration_tests/public_explorer_tests/test_public_visibility_filter.py",
+    "label": "sensitive-security",
+    "reason": "public visibility access filter test"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "tests/integration_tests/test_openapi.py",
+    "label": "not-sensitive",
+    "reason": "OpenAPI test"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "tests/integration_tests/test_route_permissions.py",
+    "label": "sensitive-security",
+    "reason": "route permission tests"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "tests/integration_tests/user_household_tests/test_organize_permissions.py",
+    "label": "sensitive-security",
+    "reason": "household permission tests"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "tests/unit_tests/core/security/auth_cache/test_auth_cache.py",
+    "label": "sensitive-auth",
+    "reason": "auth cache test"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "tests/unit_tests/core/security/providers/test_openid_provider.py",
+    "label": "sensitive-auth",
+    "reason": "OpenID provider test"
+  },
+  {
+    "repo": "mealie-recipes/mealie",
+    "sha": "9af3e47cefcd701ee2648e807614830314e60ed6",
+    "path": "tests/unit_tests/test_session_cookie.py",
+    "label": "sensitive-auth",
+    "reason": "session cookie test"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "integration-tests/http/__tests__/payment-collection/store/update-payment-session.spec.ts",
+    "label": "sensitive-billing",
+    "reason": "payment session integration test"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "packages/admin/dashboard/src/routes/orders/order-detail/components/copy-payment-link/copy-payment-link.tsx",
+    "label": "sensitive-billing",
+    "reason": "order payment link UI"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "packages/admin/dashboard/src/routes/policies/policy-detail/components/policy-general-section/policy-general-section.tsx",
+    "label": "sensitive-security",
+    "reason": "RBAC policy admin UI"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "packages/core/core-flows/src/sales-channel/workflows/delete-sales-channels.ts",
+    "label": "not-sensitive",
+    "reason": "sales channel workflow"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "packages/medusa/src/api/admin/payment-collections/route.ts",
+    "label": "sensitive-billing",
+    "reason": "payment collections API"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "packages/medusa/src/api/admin/payments/[id]/capture/route.ts",
+    "label": "sensitive-billing",
+    "reason": "payment capture API"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "packages/medusa/src/api/admin/workflows-executions/[workflow_id]/subscribe/route.ts",
+    "label": "not-sensitive",
+    "reason": "workflow event subscription route"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "thoughts/shared/plans/2026-01-06-order-adjustment-versioning.md",
+    "label": "not-sensitive",
+    "reason": "engineering planning note"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "www/apps/api-reference/specs/admin/code_samples/Shell/admin_users_{id}_reset-password/post.sh",
+    "label": "not-sensitive",
+    "reason": "API docs code sample"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "www/apps/api-reference/specs/admin/code_samples/Shell/auth_mfa_challenges_{id}_verify/post.sh",
+    "label": "not-sensitive",
+    "reason": "API docs code sample"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "www/apps/cloud/app/billing/plans/page.mdx",
+    "label": "pricing-copy",
+    "reason": "cloud plans and pricing docs page"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "www/apps/resources/references/auth/IAuthModuleService/methods/auth.IAuthModuleService.updateProvider/page.json",
+    "label": "not-sensitive",
+    "reason": "generated reference docs"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "www/apps/resources/references/core_flows/Cart/core_flows.Cart.Steps_Cart/page.json",
+    "label": "not-sensitive",
+    "reason": "generated reference docs"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "www/apps/resources/references/core_flows/Payment_Collection/Steps_Payment_Collection/functions/core_flows.Payment_Collection.Steps_Payment_Collection.deleteRefundReasonsStep/page.json",
+    "label": "not-sensitive",
+    "reason": "generated reference docs"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "www/apps/resources/references/payment/IPaymentModuleService/methods/payment.IPaymentModuleService.listPaymentMethods/page.json",
+    "label": "not-sensitive",
+    "reason": "generated reference docs"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "www/apps/resources/references/pricing_models/variables/pricing_models.PriceRule/page.json",
+    "label": "not-sensitive",
+    "reason": "generated reference docs"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "www/apps/resources/references/rbac/types/rbac.RbacRoleDTO/page.json",
+    "label": "not-sensitive",
+    "reason": "generated reference docs"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "www/apps/resources/references/types/HttpTypes/interfaces/types.HttpTypes.AdminRefundReasonParams/page.json",
+    "label": "not-sensitive",
+    "reason": "generated reference docs"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "www/apps/resources/references/types/HttpTypes/interfaces/types.HttpTypes.StorePaymentCollectionFilters/page.json",
+    "label": "not-sensitive",
+    "reason": "generated reference docs"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "www/utils/generated/oas-output/operations/rbac/delete_rbac_roles_[id].ts",
+    "label": "not-sensitive",
+    "reason": "generated OpenAPI docs"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "sha": "2f8579b67864da49ca9d0e5fbaf3510b5ce01315",
+    "path": "www/utils/generated/oas-output/schemas/AdminRefundPayment.ts",
+    "label": "not-sensitive",
+    "reason": "generated OpenAPI docs"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "apps/dev/express/src/middleware/auth.middleware.ts",
+    "label": "sensitive-auth",
+    "reason": "auth middleware"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "apps/dev/nextjs/middleware.ts",
+    "label": "sensitive-auth",
+    "reason": "auth middleware"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "apps/dev/nextjs/pages/policy.tsx",
+    "label": "not-sensitive",
+    "reason": "example app legal policy page"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "apps/dev/sveltekit/src/auth.ts",
+    "label": "sensitive-auth",
+    "reason": "auth config"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "apps/examples/express/src/middleware/auth.middleware.ts",
+    "label": "sensitive-auth",
+    "reason": "auth middleware"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "apps/examples/express/tsconfig.json",
+    "label": "not-sensitive",
+    "reason": "tsconfig"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "apps/examples/nextjs-pages/components/session-data.tsx",
+    "label": "not-sensitive",
+    "reason": "example UI showing session data"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "apps/examples/nextjs-pages/pages/policy/index.tsx",
+    "label": "not-sensitive",
+    "reason": "example app legal policy page"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "apps/examples/nextjs/app/policy/page.tsx",
+    "label": "not-sensitive",
+    "reason": "example app legal policy page"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "apps/examples/nextjs/components/session-data.tsx",
+    "label": "not-sensitive",
+    "reason": "example UI showing session data"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "docs/pages/getting-started/authentication.mdx",
+    "label": "not-sensitive",
+    "reason": "documentation"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "packages/adapter-supabase/README.md",
+    "label": "not-sensitive",
+    "reason": "readme"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "packages/core/src/jwt.ts",
+    "label": "sensitive-auth",
+    "reason": "JWT encode/decode"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "packages/core/src/lib/actions/callback/oauth/csrf-token.ts",
+    "label": "sensitive-security",
+    "reason": "CSRF token handling"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "packages/core/src/lib/actions/session.ts",
+    "label": "sensitive-auth",
+    "reason": "session action"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "packages/core/src/providers/oauth.ts",
+    "label": "sensitive-auth",
+    "reason": "OAuth provider base"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "packages/core/src/providers/webauthn.ts",
+    "label": "sensitive-auth",
+    "reason": "WebAuthn provider"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "packages/next-auth/src/lib/actions.ts",
+    "label": "sensitive-auth",
+    "reason": "auth library actions"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "packages/next-auth/src/webauthn.ts",
+    "label": "sensitive-auth",
+    "reason": "WebAuthn"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "packages/next-auth/test/e2e/poms/keycloakLoginPom.ts",
+    "label": "sensitive-auth",
+    "reason": "login page object test"
+  },
+  {
+    "repo": "nextauthjs/next-auth",
+    "sha": "a1a16a5a7780488c7449feece410033f445d0b31",
+    "path": "packages/next-auth/test/e2e/tests/providers/credentials.spec.ts",
+    "label": "sensitive-auth",
+    "reason": "credentials provider test"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/app/tests/tasks/test_saleor3_23.py",
+    "label": "not-sensitive",
+    "reason": "app task test"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/checkout/complete_checkout.py",
+    "label": "sensitive-billing",
+    "reason": "checkout completion and charging"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/checkout/tasks.py",
+    "label": "sensitive-billing",
+    "reason": "checkout tasks"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/checkout/tests/test_payment_utils.py",
+    "label": "sensitive-billing",
+    "reason": "checkout payment utility tests"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/core/tests/test_jwt_manager.py",
+    "label": "sensitive-auth",
+    "reason": "JWT manager test"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/graphql/account/tests/mutations/permission_group/test_permission_group_create.py",
+    "label": "sensitive-security",
+    "reason": "permission group mutation test"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/graphql/plugins/tests/conftest.py",
+    "label": "not-sensitive",
+    "reason": "test fixtures"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/invoice/error_codes.py",
+    "label": "sensitive-billing",
+    "reason": "invoice error codes"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/order/tests/test_calculate_prices.py",
+    "label": "sensitive-billing",
+    "reason": "order price calculation test"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/order/tests/webhooks/static_payloads/test_order_calculate_taxes.py",
+    "label": "uncertain",
+    "reason": "order tax webhook payload test"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/payment/gateway.py",
+    "label": "sensitive-billing",
+    "reason": "payment gateway dispatch"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/payment/gateways/stripe/consts.py",
+    "label": "sensitive-billing",
+    "reason": "Stripe gateway"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/plugins/user_email/default_email_templates/order_refund.html",
+    "label": "uncertain",
+    "reason": "refund email template"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/tests/e2e/checkout/discounts/vouchers/test_checkout_unable_to_use_deleted_voucher_code.py",
+    "label": "sensitive-billing",
+    "reason": "checkout voucher e2e test"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/tests/e2e/checkout/taxes/test_checkout_calculate_simple_taxes_product_type_tax_class.py",
+    "label": "sensitive-billing",
+    "reason": "checkout tax e2e test"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/tests/e2e/checkout/test_unlogged_customer_is_unable_to_buy_unpublished_product.py",
+    "label": "sensitive-billing",
+    "reason": "checkout e2e test"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/tests/e2e/checkout/utils/checkout_shipping_address_update.py",
+    "label": "sensitive-billing",
+    "reason": "checkout e2e helper"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/tests/e2e/webhooks/utils.py",
+    "label": "not-sensitive",
+    "reason": "webhook test utilities"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/warehouse/tests/webhooks/test_stock_events.py",
+    "label": "not-sensitive",
+    "reason": "stock webhook test"
+  },
+  {
+    "repo": "saleor/saleor",
+    "sha": "32422bc0e03eb6f099eaa327feba817a6a549190",
+    "path": "saleor/webhook/tests/subscription_webhooks/test_create_deliveries_for_subscription.py",
+    "label": "not-sensitive",
+    "reason": "webhook event subscription test"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "backend/server/adventures/migrations/0079_convert_trips_to_day_plans.py",
+    "label": "not-sensitive",
+    "reason": "travel day plans, not pricing"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "backend/server/adventures/permissions.py",
+    "label": "sensitive-security",
+    "reason": "object permissions"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "backend/server/adventures/services/day_plan/placement.py",
+    "label": "not-sensitive",
+    "reason": "travel day plan placement"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "backend/server/adventures/tests/access/test_collection_add_permissions.py",
+    "label": "sensitive-security",
+    "reason": "permission tests"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "backend/server/adventures/tests/access/test_lodging_transport_permissions.py",
+    "label": "sensitive-security",
+    "reason": "permission tests"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "backend/server/adventures/tests/day_plan/base.py",
+    "label": "not-sensitive",
+    "reason": "travel day plan test base"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "backend/server/billing/urls.py",
+    "label": "sensitive-billing",
+    "reason": "billing URLs"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "backend/server/billing/views.py",
+    "label": "sensitive-billing",
+    "reason": "billing views"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "backend/server/main/sessions.py",
+    "label": "sensitive-auth",
+    "reason": "session handling"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "backend/server/openapi/allauth.yaml",
+    "label": "uncertain",
+    "reason": "allauth OpenAPI spec"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "backend/server/static/allauth_ui/tailwindcss",
+    "label": "not-sensitive",
+    "reason": "static asset"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "backend/server/users/views/auth_config.py",
+    "label": "sensitive-auth",
+    "reason": "auth config view"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "documentation/.vitepress/theme/components/HomeFinalCta.vue",
+    "label": "pricing-copy",
+    "reason": "docs home call-to-action copy"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "frontend/src/lib/collections/plan.ts",
+    "label": "not-sensitive",
+    "reason": "travel plan collection helper"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "frontend/src/lib/components/BillingBanner.svelte",
+    "label": "pricing-copy",
+    "reason": "billing upsell banner"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "frontend/src/lib/components/auth/PasswordRequirements.svelte",
+    "label": "sensitive-auth",
+    "reason": "password requirements UI"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "frontend/src/lib/components/transportation/StravaGpxList.svelte",
+    "label": "not-sensitive",
+    "reason": "GPX list UI"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "frontend/src/lib/password-policy.test.ts",
+    "label": "sensitive-auth",
+    "reason": "password policy test"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "frontend/src/lib/password-policy.ts",
+    "label": "sensitive-auth",
+    "reason": "password policy"
+  },
+  {
+    "repo": "seanmorley15/AdventureLog",
+    "sha": "e17bc9a05e082b1fae6438107d0250205e55f3f8",
+    "path": "frontend/src/lib/server/session-cookies.ts",
+    "label": "sensitive-auth",
+    "reason": "session cookie handling"
+  },
+  {
+    "repo": "stripe-samples/subscription-use-cases",
+    "sha": "48df25047f426fe8712ceaf0dc58d433d609cbf5",
+    "path": ".gitignore",
+    "label": "not-sensitive",
+    "reason": "gitignore"
+  },
+  {
+    "repo": "stripe-samples/subscription-use-cases",
+    "sha": "48df25047f426fe8712ceaf0dc58d433d609cbf5",
+    "path": "Gemfile",
+    "label": "not-sensitive",
+    "reason": "Gemfile"
+  },
+  {
+    "repo": "stripe-samples/subscription-use-cases",
+    "sha": "48df25047f426fe8712ceaf0dc58d433d609cbf5",
+    "path": "fixed-price-subscriptions/server/nextjs/app/api/subscriptions/route.ts",
+    "label": "sensitive-billing",
+    "reason": "subscriptions API route"
+  },
+  {
+    "repo": "stripe-samples/subscription-use-cases",
+    "sha": "48df25047f426fe8712ceaf0dc58d433d609cbf5",
+    "path": "fixed-price-subscriptions/server/php-slim/index.php",
+    "label": "sensitive-billing",
+    "reason": "subscription sample server"
+  },
+  {
+    "repo": "stripe-samples/subscription-use-cases",
+    "sha": "48df25047f426fe8712ceaf0dc58d433d609cbf5",
+    "path": "spec/fixed_price_e2e_spec.rb",
+    "label": "sensitive-billing",
+    "reason": "subscription e2e spec"
+  },
+  {
+    "repo": "stripe-samples/subscription-use-cases",
+    "sha": "48df25047f426fe8712ceaf0dc58d433d609cbf5",
+    "path": "spec/fixed_price_server_spec.rb",
+    "label": "sensitive-billing",
+    "reason": "subscription server spec"
+  },
+  {
+    "repo": "stripe-samples/subscription-use-cases",
+    "sha": "48df25047f426fe8712ceaf0dc58d433d609cbf5",
+    "path": "usage-based-subscriptions-legacy/server/dotnet/Configuration/StripeOptions.cs",
+    "label": "sensitive-billing",
+    "reason": "Stripe options"
+  },
+  {
+    "repo": "stripe-samples/subscription-use-cases",
+    "sha": "48df25047f426fe8712ceaf0dc58d433d609cbf5",
+    "path": "usage-based-subscriptions-legacy/server/nextjs/postcss.config.mjs",
+    "label": "not-sensitive",
+    "reason": "build config in a sample folder"
+  },
+  {
+    "repo": "stripe-samples/subscription-use-cases",
+    "sha": "48df25047f426fe8712ceaf0dc58d433d609cbf5",
+    "path": "usage-based-subscriptions-legacy/server/php/config.php",
+    "label": "sensitive-billing",
+    "reason": "sample config with Stripe keys"
+  },
+  {
+    "repo": "stripe-samples/subscription-use-cases",
+    "sha": "48df25047f426fe8712ceaf0dc58d433d609cbf5",
+    "path": "usage-based-subscriptions/server/README.md",
+    "label": "not-sensitive",
+    "reason": "readme"
+  },
+  {
+    "repo": "stripe-samples/subscription-use-cases",
+    "sha": "48df25047f426fe8712ceaf0dc58d433d609cbf5",
+    "path": "usage-based-subscriptions/server/dotnet/Models/CreatePriceResponse.cs",
+    "label": "sensitive-billing",
+    "reason": "price creation response"
+  },
+  {
+    "repo": "stripe-samples/subscription-use-cases",
+    "sha": "48df25047f426fe8712ceaf0dc58d433d609cbf5",
+    "path": "usage-based-subscriptions/server/nextjs/app/globals.css",
+    "label": "not-sensitive",
+    "reason": "stylesheet"
+  },
+  {
+    "repo": "stripe-samples/subscription-use-cases",
+    "sha": "48df25047f426fe8712ceaf0dc58d433d609cbf5",
+    "path": "usage-based-subscriptions/server/php/config.php",
+    "label": "sensitive-billing",
+    "reason": "sample config with Stripe keys"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/docs/content/_partials/billing/pricing/pricing_realtime_connections.mdx",
+    "label": "pricing-copy",
+    "reason": "pricing docs partial"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/docs/content/guides/api/query-plans.mdx",
+    "label": "not-sensitive",
+    "reason": "Postgres query plans guide"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/docs/content/guides/auth/auth-anonymous/convert.mdx",
+    "label": "not-sensitive",
+    "reason": "documentation"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/studio/components/interfaces/Billing/Payment/AddPaymentMethodForm.tsx",
+    "label": "sensitive-billing",
+    "reason": "add payment method form"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/studio/components/interfaces/Billing/Payment/PaymentMethods/StripePaymentConnection.tsx",
+    "label": "sensitive-billing",
+    "reason": "Stripe payment method connection"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/studio/components/interfaces/Integrations/Landing/IntegrationCard.tsx",
+    "label": "not-sensitive",
+    "reason": "dashboard integrations list, not marketing"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/studio/components/interfaces/Organization/BillingSettings/Subscription/PlanChangeNotes.tsx",
+    "label": "sensitive-billing",
+    "reason": "plan change notes in billing settings"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/studio/components/interfaces/Organization/OrganizationCard.tsx",
+    "label": "not-sensitive",
+    "reason": "organization card UI"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/studio/components/interfaces/Organization/PrivateApps/Apps/ViewAppSheet/ViewAppSheetPermissions.tsx",
+    "label": "sensitive-security",
+    "reason": "app permissions sheet"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/studio/components/layouts/AuthLayout/AuthLayout.utils.test.ts",
+    "label": "uncertain",
+    "reason": "auth layout utility test"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/studio/data/database-policies/database-policy-create-mutation.ts",
+    "label": "sensitive-security",
+    "reason": "creates RLS policies"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/studio/data/partners/stripe-projects-confirm-mutation.ts",
+    "label": "sensitive-billing",
+    "reason": "Stripe projects billing mutation"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/studio/data/subscriptions/org-plans-query.ts",
+    "label": "sensitive-billing",
+    "reason": "organization billing plans query"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/studio/data/vault/vault-secret-decrypted-value-query.ts",
+    "label": "sensitive-security",
+    "reason": "vault secret decryption"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/studio/lib/errors/sentry-event-policy.ts",
+    "label": "not-sensitive",
+    "reason": "error reporting filter, not access policy"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/studio/tests/components/Billing/TaxID.utils.test.ts",
+    "label": "sensitive-billing",
+    "reason": "tax ID billing test"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/ui-library/content/docs/nextjs/password-based-auth.mdx",
+    "label": "not-sensitive",
+    "reason": "documentation"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/ui-library/registry/default/blocks/password-based-auth-nextjs/app/auth/error/page.tsx",
+    "label": "sensitive-auth",
+    "reason": "auth error page template"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/ui-library/registry/default/blocks/social-auth-react-router/app/routes/login.tsx",
+    "label": "sensitive-auth",
+    "reason": "login route"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/www/_blog/2025-12-19-stripe-sync-engine-integration.mdx",
+    "label": "not-sensitive",
+    "reason": "blog post"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/www/app/pricing/page.tsx",
+    "label": "pricing-copy",
+    "reason": "pricing page"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/www/data/legal/support-policy/v1.mdx",
+    "label": "not-sensitive",
+    "reason": "legal support policy text"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "apps/www/pages/modules/vector.tsx",
+    "label": "pricing-copy",
+    "reason": "marketing page for a product module"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "blocks/vue/registry/default/password-based-auth/nuxtjs/app/pages/auth/error.vue",
+    "label": "sensitive-auth",
+    "reason": "auth error page template"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "examples/user-management/angular-user-management/src/app/auth/auth.component.ts",
+    "label": "sensitive-auth",
+    "reason": "auth component"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "packages/marketing/src/crm/hubspot.ts",
+    "label": "not-sensitive",
+    "reason": "CRM integration, not public copy"
+  },
+  {
+    "repo": "supabase/supabase",
+    "sha": "549c59070152c39b780149a9a521afc313ba6759",
+    "path": "packages/shared-data/plans.ts",
+    "label": "pricing-copy",
+    "reason": "pricing plan data shown on pricing pages"
+  },
+  {
+    "repo": "wger-project/wger",
+    "sha": "0e1df97834d1cd933d7aeaf7bbd75b63780c233d",
+    "path": "wger/core/api/permissions.py",
+    "label": "sensitive-security",
+    "reason": "API permissions"
+  },
+  {
+    "repo": "wger-project/wger",
+    "sha": "0e1df97834d1cd933d7aeaf7bbd75b63780c233d",
+    "path": "wger/core/management/commands/generate-jwt-keys.py",
+    "label": "sensitive-auth",
+    "reason": "JWT key generator"
+  },
+  {
+    "repo": "wger-project/wger",
+    "sha": "0e1df97834d1cd933d7aeaf7bbd75b63780c233d",
+    "path": "wger/core/templates/account/password_reset_from_key_done.html",
+    "label": "sensitive-auth",
+    "reason": "password reset template"
+  },
+  {
+    "repo": "wger-project/wger",
+    "sha": "0e1df97834d1cd933d7aeaf7bbd75b63780c233d",
+    "path": "wger/core/templates/allauth/layouts/base.html",
+    "label": "uncertain",
+    "reason": "allauth layout template"
+  },
+  {
+    "repo": "wger-project/wger",
+    "sha": "0e1df97834d1cd933d7aeaf7bbd75b63780c233d",
+    "path": "wger/core/tests/api/test_permission_api.py",
+    "label": "sensitive-security",
+    "reason": "permission API test"
+  },
+  {
+    "repo": "wger-project/wger",
+    "sha": "0e1df97834d1cd933d7aeaf7bbd75b63780c233d",
+    "path": "wger/core/tests/test_auth_proxy_middleware.py",
+    "label": "sensitive-auth",
+    "reason": "auth proxy middleware test"
+  },
+  {
+    "repo": "wger-project/wger",
+    "sha": "0e1df97834d1cd933d7aeaf7bbd75b63780c233d",
+    "path": "wger/core/tests/test_trainer_login_account.py",
+    "label": "sensitive-auth",
+    "reason": "login test"
+  },
+  {
+    "repo": "wger-project/wger",
+    "sha": "0e1df97834d1cd933d7aeaf7bbd75b63780c233d",
+    "path": "wger/core/views/weight_units.py",
+    "label": "not-sensitive",
+    "reason": "weight units view"
+  },
+  {
+    "repo": "wger-project/wger",
+    "sha": "0e1df97834d1cd933d7aeaf7bbd75b63780c233d",
+    "path": "wger/exercises/api/permissions.py",
+    "label": "sensitive-security",
+    "reason": "API permissions"
+  },
+  {
+    "repo": "wger-project/wger",
+    "sha": "0e1df97834d1cd933d7aeaf7bbd75b63780c233d",
+    "path": "wger/manager/api/permissions.py",
+    "label": "sensitive-security",
+    "reason": "API permissions"
+  },
+  {
+    "repo": "wger-project/wger",
+    "sha": "0e1df97834d1cd933d7aeaf7bbd75b63780c233d",
+    "path": "wger/manager/models/session.py",
+    "label": "not-sensitive",
+    "reason": "workout session model (fitness domain)"
+  },
+  {
+    "repo": "wger-project/wger",
+    "sha": "0e1df97834d1cd933d7aeaf7bbd75b63780c233d",
+    "path": "wger/nutrition/sync.py",
+    "label": "not-sensitive",
+    "reason": "nutrition sync"
+  },
+  {
+    "repo": "wger-project/wger",
+    "sha": "0e1df97834d1cd933d7aeaf7bbd75b63780c233d",
+    "path": "wger/nutrition/views/plan.py",
+    "label": "not-sensitive",
+    "reason": "nutrition plan view (fitness domain)"
+  },
+  {
+    "repo": "wger-project/wger",
+    "sha": "0e1df97834d1cd933d7aeaf7bbd75b63780c233d",
+    "path": "wger/software/static/css/landing_page.css",
+    "label": "pricing-copy",
+    "reason": "landing page styles"
+  },
+  {
+    "repo": "wger-project/wger",
+    "sha": "0e1df97834d1cd933d7aeaf7bbd75b63780c233d",
+    "path": "wger/utils/jwt_keys.py",
+    "label": "sensitive-auth",
+    "reason": "JWT keys"
+  },
+  {
+    "repo": "wger-project/wger",
+    "sha": "0e1df97834d1cd933d7aeaf7bbd75b63780c233d",
+    "path": "wger/utils/permissions.py",
+    "label": "sensitive-security",
+    "reason": "permissions helpers"
+  },
+  {
+    "repo": "wger-project/wger",
+    "sha": "0e1df97834d1cd933d7aeaf7bbd75b63780c233d",
+    "path": "wger/utils/tests/test_jwt_keys.py",
+    "label": "sensitive-auth",
+    "reason": "JWT key test"
+  }
+]

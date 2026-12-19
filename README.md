@@ -58,7 +58,7 @@ The exit code is 1 because the risk reached `--fail-on high` (the default). No c
 ## Limitations
 
 - It matches file paths and added lines against fixed patterns. It does not understand code, reason across files, or look at history beyond the diff.
-- Sensitive-area keywords match ordinary domain words in paths: in a personal-finance app, `card-payments-term.ts` or a `registered-plans/` folder is reported as billing or pricing code ([#70](https://github.com/alipajand/agent-pr-reviewer-lite/issues/70)). Use `ignore` patterns or per-rule `rules` settings for known safe paths.
+- Sensitive-area rules match file and folder names, not meaning. Obvious unrelated uses are skipped (a calendar or GraphQL `subscription`, meal `plans`, a `privacy-policy`, git's `post-checkout` hook), but a budgeting app's `payments/` or `subscriptions/`, or a `security/` folder of traded securities, is still reported. Use `ignore` patterns (prefer `--config-ref`, so a pull request cannot add its own) or per-rule `rules` settings for known safe paths; [docs/SCORING.md](docs/SCORING.md) lists the exact matching.
 - Content rules read the added lines of one `git diff -U0`; dependency detection covers `package.json` only. With `--changed-files`, only path rules run.
 - Git and a reachable base ref are required unless you pass `--changed-files`. In CI, check out with `fetch-depth: 0`.
 
