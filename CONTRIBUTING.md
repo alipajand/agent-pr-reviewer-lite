@@ -17,7 +17,7 @@ pnpm install
 
 ```bash
 # Run the CLI without building
-pnpm dev -- --base main --format text
+pnpm dev --base main --format text
 
 # Run tests
 pnpm test
@@ -46,7 +46,7 @@ Summary:
 
 1. Add regex patterns and a rule entry in `src/rules.ts`
 2. Add tests in `tests/rules.test.ts` (positive, negative, edge cases)
-3. Update the rule table in `README.md`
+3. Update the rule table in `docs/RULES.md`
 4. Run the full test suite
 
 ## Commit style

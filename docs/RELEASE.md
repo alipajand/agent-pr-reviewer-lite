@@ -28,7 +28,7 @@ The npm package is `@alipajand/agent-pr-reviewer-lite`. Never publish the unscop
    npm audit signatures
    ```
 
-5. Update the install instructions in `README.md` (pinned commit SHA and versions) in a follow-up
+5. Update the install instructions in `README.md`, `docs/INSTALL.md`, `docs/github-actions.md`, and `examples/ledgerguard/` (pinned commit SHA and versions) in a follow-up
    pull request, only after step 4 passes.
 
 ## One-time setup (repository owner)

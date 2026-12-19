@@ -53,9 +53,9 @@ jobs:
 
 Pass `github.base_ref` through an environment variable rather than interpolating `${{ }}` into the script, and always pass `--base`: the config file comes from the pull request's own checkout.
 
-`npx` runs the CLI from GitHub, pinned to the `v1.1.1` commit, without adding it to your dependencies. `--allow-git=all` is required on npm 12, which refuses git packages by default (`EALLOWGIT`), and Node 24 brings npm 11: npm 10 on Node 22 cannot run a git package with `npx`. See the [README](../README.md#quick-start) for why `npm install -g` from git fails on npm 11.
+`npx` runs the CLI from GitHub, pinned to the `v1.1.1` commit, without adding it to your dependencies. `--allow-git=all` is required on npm 12, which refuses git packages by default (`EALLOWGIT`), and Node 24 brings npm 11: npm 10 on Node 22 cannot run a git package with `npx`. See [INSTALL.md](INSTALL.md#global-install) for why `npm install -g` from git fails on npm 11.
 
-The examples below call `pnpm agent-pr-reviewer-lite`, for projects that add the CLI as a dev dependency (`pnpm add -D github:alipajand/agent-pr-reviewer-lite#6835a0bb80fb9ac8bcdb48f1718122afbf375fca`, plus the `allowBuilds` entry from the README). Without the dev dependency, use the `npx` command above in its place.
+The examples below call `pnpm agent-pr-reviewer-lite`, for projects that add the CLI as a dev dependency (`pnpm add -D github:alipajand/agent-pr-reviewer-lite#6835a0bb80fb9ac8bcdb48f1718122afbf375fca`, plus the `allowBuilds` entry from [INSTALL.md](INSTALL.md#project-dev-dependency-pnpm)). Without the dev dependency, use the `npx` command above in its place.
 
 ## PR comment mode
 
@@ -153,7 +153,7 @@ If `agent-pr-reviewer-lite.config.json` is present at the repo root, the workflo
 
 The config file is read from the pull request's checkout, so a PR can edit it. Any such edit is reported as `reviewer-config-changed` (high) and cannot be hidden by `ignore`, but review those changes before merging.
 
-See [Configuration](../README.md#configuration) for the full config schema.
+See [CONFIGURATION.md](CONFIGURATION.md) for the full config schema.
 
 ## JSON output for downstream steps
 

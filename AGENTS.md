@@ -47,7 +47,7 @@ Read `docs/ARCHITECTURE.md` before large changes. Respect module boundaries:
 
 ```bash
 # Development — run CLI without building
-pnpm dev -- --base main --format text
+pnpm dev --base main --format text
 
 # Build TypeScript to dist/
 pnpm build
