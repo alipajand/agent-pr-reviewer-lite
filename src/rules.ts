@@ -12,6 +12,8 @@ import type {
 export type RuleMatchDetail = {
   reason: string;
   explain?: string;
+  /** Report one level below the rule's severity (high → medium, medium → low). */
+  lowerSeverity?: boolean;
 };
 
 export type RuleMatch = string | RuleMatchDetail | RiskFinding;
@@ -36,16 +38,23 @@ function firstMatchingPattern(path: string, patterns: RegExp[]): RegExp | null {
   return patterns.find((p) => p.test(path)) ?? null;
 }
 
+const ONE_LEVEL_LOWER: Record<RiskLevel, RiskLevel> = {
+  high: "medium",
+  medium: "low",
+  low: "low",
+};
+
 function finding(
   rule: Rule,
   file: ChangedFile,
   reason: string,
   explain?: string,
+  severity: RiskLevel = rule.severity,
 ): RiskFinding {
   return {
     id: rule.id,
     label: rule.label,
-    severity: rule.severity,
+    severity,
     file: file.path,
     reason,
     ...(explain !== undefined && { explain }),
@@ -64,7 +73,10 @@ function normalizeMatch(
   if ("id" in match) {
     return match;
   }
-  return finding(rule, file, match.reason, match.explain);
+  const severity = match.lowerSeverity
+    ? ONE_LEVEL_LOWER[rule.severity]
+    : rule.severity;
+  return finding(rule, file, match.reason, match.explain, severity);
 }
 
 /**
@@ -95,6 +107,42 @@ function pathRule(spec: {
       };
     },
   };
+}
+
+/**
+ * True when the file is in the test suite. A rename counts only when both
+ * paths are tests, so moving `src/auth/login.ts` into `tests/` is not lowered.
+ */
+function isTestFile(file: ChangedFile): boolean {
+  return (
+    matchesAny(file.path, TEST_PATHS) &&
+    (file.previousPath === undefined ||
+      matchesAny(file.previousPath, TEST_PATHS))
+  );
+}
+
+/**
+ * Match for a sensitive area (auth, billing, security, pricing). Test files
+ * for the area are still reported, one level lower: they exercise the area
+ * rather than change it.
+ */
+function sensitiveAreaMatch(
+  file: ChangedFile,
+  patterns: RegExp[],
+  area: string,
+  reason: string,
+): RuleMatchDetail | null {
+  const matched = firstMatchingPattern(file.path, patterns);
+  if (!matched) return null;
+  const explain = `Matched built-in path pattern ${matched.toString()}`;
+  if (isTestFile(file)) {
+    return {
+      reason: `Test file '${file.path}' is a test for ${area}`,
+      explain: `${explain}; test file, reported one level below the rule's severity`,
+      lowerSeverity: true,
+    };
+  }
+  return { reason, explain };
 }
 
 // ---------------------------------------------------------------------------
@@ -466,14 +514,12 @@ export const DEFAULT_RULES: Rule[] = [
     severity: "high",
     requiredReview: "auth/session",
     match(file) {
-      const matched = firstMatchingPattern(file.path, AUTH_PATHS);
-      if (matched) {
-        return {
-          reason: `File '${file.path}' touches authentication or session logic`,
-          explain: `Matched built-in path pattern ${matched.toString()}`,
-        };
-      }
-      return null;
+      return sensitiveAreaMatch(
+        file,
+        AUTH_PATHS,
+        "authentication or session logic",
+        `File '${file.path}' touches authentication or session logic`,
+      );
     },
   },
 
@@ -483,14 +529,12 @@ export const DEFAULT_RULES: Rule[] = [
     severity: "high",
     requiredReview: "billing/payments",
     match(file) {
-      const matched = firstMatchingPattern(file.path, BILLING_PATHS);
-      if (matched) {
-        return {
-          reason: `File '${file.path}' touches billing or payment logic`,
-          explain: `Matched built-in path pattern ${matched.toString()}`,
-        };
-      }
-      return null;
+      return sensitiveAreaMatch(
+        file,
+        BILLING_PATHS,
+        "billing or payment logic",
+        `File '${file.path}' touches billing or payment logic`,
+      );
     },
   },
 
@@ -500,14 +544,12 @@ export const DEFAULT_RULES: Rule[] = [
     severity: "high",
     requiredReview: "security/access-control",
     match(file) {
-      const matched = firstMatchingPattern(file.path, SECURITY_PATHS);
-      if (matched) {
-        return {
-          reason: `File '${file.path}' touches security or access-control logic`,
-          explain: `Matched built-in path pattern ${matched.toString()}`,
-        };
-      }
-      return null;
+      return sensitiveAreaMatch(
+        file,
+        SECURITY_PATHS,
+        "security or access-control logic",
+        `File '${file.path}' touches security or access-control logic`,
+      );
     },
   },
 
@@ -778,14 +820,12 @@ export const DEFAULT_RULES: Rule[] = [
     severity: "medium",
     requiredReview: "pricing/public copy",
     match(file) {
-      const matched = firstMatchingPattern(file.path, PRICING_COPY_PATHS);
-      if (matched) {
-        return {
-          reason: `Pricing or marketing file '${file.path}' was ${file.status}`,
-          explain: `Matched built-in path pattern ${matched.toString()}`,
-        };
-      }
-      return null;
+      return sensitiveAreaMatch(
+        file,
+        PRICING_COPY_PATHS,
+        "pricing or marketing copy",
+        `Pricing or marketing file '${file.path}' was ${file.status}`,
+      );
     },
   },
 

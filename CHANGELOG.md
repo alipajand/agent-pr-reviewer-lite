@@ -9,6 +9,10 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `auth-file-touched`, `billing-file-touched`, `security-file-touched`, and `pricing-copy-changed` report test files (the paths `test-deleted` treats as tests) one level lower, high → medium and medium → low, and say the file is a test for that area. Before, `tests/unit/security/headers.test.ts` and `tests/forecast/card-payments.test.ts` were high. The level is relative to the severity set in `rules`, and a file renamed into a test path keeps the full severity.
+
 ## [1.1.0] - 2026-12-19
 
 ### Changed

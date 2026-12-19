@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   applyRules,
+  applyRuleSettings,
   BUILTIN_PRESETS,
   DEFAULT_RULES,
   buildPresetRules,
@@ -254,6 +255,65 @@ describe("security-file-touched", () => {
     const findings = applyRules([file("src/security/index.ts")], DEFAULT_RULES);
     const f = findings.find((x) => x.id === "security-file-touched");
     expect(f?.requiredReview).toBe("security/access-control");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Sensitive-area rules on test files
+// ---------------------------------------------------------------------------
+
+describe("sensitive-area rules on test files", () => {
+  function findingFor(f: ChangedFile, ruleId: string, rules = DEFAULT_RULES) {
+    return applyRules([f], rules).find((x) => x.id === ruleId);
+  }
+
+  it.each([
+    [
+      "tests/unit/security/headers.test.ts",
+      "security-file-touched",
+      "security",
+    ],
+    ["tests/forecast/card-payments.test.ts", "billing-file-touched", "billing"],
+    ["src/auth/__tests__/login.ts", "auth-file-touched", "authentication"],
+  ])("reports test file %s one level lower (%s)", (path, ruleId, area) => {
+    const f = findingFor(file(path, "added"), ruleId);
+    expect(f?.severity).toBe("medium");
+    expect(f?.reason).toContain(`'${path}' is a test for ${area}`);
+  });
+
+  it("lowers pricing-copy-changed from medium to low for a test file", () => {
+    const f = findingFor(
+      file("app/pricing/page.test.tsx"),
+      "pricing-copy-changed",
+    );
+    expect(f?.severity).toBe("low");
+    expect(f?.reason).toContain("is a test for pricing or marketing copy");
+  });
+
+  it("keeps the rule's severity for non-test files in the same area", () => {
+    expect(
+      findingFor(file("src/security/headers.ts"), "security-file-touched")
+        ?.severity,
+    ).toBe("high");
+  });
+
+  it("keeps the severity when a sensitive file is moved into a test path", () => {
+    const moved: ChangedFile = {
+      path: "tests/auth/login.test.ts",
+      previousPath: "src/auth/login.ts",
+      status: "renamed",
+    };
+    expect(findingFor(moved, "auth-file-touched")?.severity).toBe("high");
+  });
+
+  it("lowers relative to a configured severity", () => {
+    const rules = applyRuleSettings(DEFAULT_RULES, {
+      "auth-file-touched": "medium",
+    });
+    expect(
+      findingFor(file("tests/auth/login.test.ts"), "auth-file-touched", rules)
+        ?.severity,
+    ).toBe("low");
   });
 });
 

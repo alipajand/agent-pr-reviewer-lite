@@ -90,6 +90,8 @@ export function shouldFail(overallRisk: RiskLevel, failOn: RiskLevel): boolean {
 | `git-hooks-changed`              | medium   | Hooks run on every developer machine                         |
 | `lint-suppression-added`         | medium   | Suppressions hide the errors that checks exist to catch      |
 
+Test files for auth, billing, security, or pricing (paths matching `*.test.*`, `*.spec.*`, `__tests__/`, `tests/`, or `test/`) are reported by those rules one level lower: high → medium, medium → low. The level is relative to the severity set in `rules`.
+
 ## Custom rule scoring
 
 Custom rules added via `extraRiskPaths` use whatever severity you configure (`low`, `medium`, or `high`). They are treated identically to built-in rules when computing the overall risk.
