@@ -14,5 +14,5 @@ description: Add a new built-in risk rule to agent-pr-reviewer-lite end to end, 
    case (renames, deleted files, or near-miss paths). See `docs/prompts/ADD_RULE_PROMPT.md`.
 4. **Dogfood it**: `pnpm build && node dist/cli.js --base main --head HEAD --explain` on this
    branch, and on another repository if possible. Fix false positives before finishing.
-5. **Document it**: the rules table in `README.md`, `docs/SCORING.md`, and `CHANGELOG.md`.
+5. **Document it**: the rules table in `docs/RULES.md`, `docs/SCORING.md`, and `CHANGELOG.md`.
 6. Run `/verify`.
