@@ -34,6 +34,10 @@
 
 | File                         | Audience                                                    |
 | ---------------------------- | ----------------------------------------------------------- |
+| `INSTALL.md`                 | Users — installation options                                |
+| `CONFIGURATION.md`           | Users — config file, presets, custom rules, CLI options     |
+| `RULES.md`                   | Users — built-in rule catalog and code owners               |
+| `OUTPUT.md`                  | Users — output formats and exit codes                       |
 | `ARCHITECTURE.md`            | Developers — system boundaries, data flow, extension points |
 | `MODULES.md`                 | Agents / developers — module map and test index             |
 | `SCORING.md`                 | Developers — how the overall risk level is computed         |

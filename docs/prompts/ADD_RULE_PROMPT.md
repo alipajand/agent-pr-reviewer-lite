@@ -29,7 +29,7 @@ Add a new risk rule to `src/rules.ts` and corresponding tests in `tests/rules.te
    - Negative match (at least 2 non-matching paths)
    - Edge cases (partial path, case sensitivity, file status conditions if relevant)
 5. Update `docs/MODULES.md` risk levels table if the new rule introduces a new category
-6. Update `README.md` rule list table
+6. Update the rule table in `docs/RULES.md`
 
 ## Rules to follow
 
