@@ -4,9 +4,14 @@
  * `bench/paths.json` holds real file paths from public repositories, each
  * pinned to a commit and labeled by hand. This suite runs the built-in rules
  * over those paths (no network, no git) and prints precision and recall per
- * rule. The numbers are printed, not asserted: the corpus is a measurement
- * aid, and a threshold would fail on every relabel. Guard tests for paths
- * that must keep their severity live in rules.test.ts.
+ * rule. Precision and recall are printed, not asserted: a threshold would
+ * fail on every relabel.
+ *
+ * What is asserted is detection against `bench/main-baseline.json`, the
+ * findings a reference build (origin/main) reported for every
+ * sensitive-labeled path and every path in `bench/guard-paths.txt`: the
+ * current rules must keep each of those findings at the same or a higher
+ * severity. Regenerate the baseline with `scripts/bench-baseline.mjs`.
  *
  * Set BENCH_VERBOSE=1 to list each false positive and false negative.
  */
@@ -16,7 +21,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { applyRules, DEFAULT_RULES } from "../src/rules.js";
-import type { RiskFinding } from "../src/types.js";
+import { RISK_LEVEL_ORDER } from "../src/types.js";
+import type { ChangedFile, RiskFinding, RiskLevel } from "../src/types.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -211,5 +217,101 @@ describe("bench/paths.json corpus", () => {
     for (const s of scores) {
       expect(s.tp + s.fp + s.fn).toBeGreaterThan(0);
     }
+  });
+});
+
+type BaselineEntry = {
+  path: string;
+  previousPath?: string;
+  findings: string[];
+};
+
+const baseline = JSON.parse(
+  readFileSync(resolve(__dirname, "../bench/main-baseline.json"), "utf8"),
+) as { ref: string; entries: BaselineEntry[] };
+
+const guardPaths = readFileSync(
+  resolve(__dirname, "../bench/guard-paths.txt"),
+  "utf8",
+)
+  .split("\n")
+  .filter((line) => line.trim() && !line.startsWith("#"));
+
+/**
+ * Paths where the current rules report less than the baseline, each with the
+ * reason it is accepted. Keep this list short; every entry must still be
+ * weaker than the baseline, so a stale one fails.
+ */
+const ACCEPTED_WEAKER: Record<string, string> = {
+  ".husky/checkout-guard":
+    "git hook: git-hooks-changed reports it; checkout here is git's, not a purchase",
+  ".githooks/post-checkout":
+    "git's post-checkout hook: git-hooks-changed reports it at medium",
+  "src/accounts/registered-plans/index.ts":
+    "issue #70: a registered plan is a retirement account type, not a pricing plan",
+  "app/api/push-subscription/route.ts":
+    "a Web Push subscription endpoint; push is in the same path segment",
+};
+
+function changeFor(entry: {
+  path: string;
+  previousPath?: string;
+}): ChangedFile {
+  return entry.previousPath
+    ? { path: entry.path, previousPath: entry.previousPath, status: "renamed" }
+    : { path: entry.path, status: "modified" };
+}
+
+/** Baseline findings the current rules lose or report at a lower level. */
+function weakerThanBaseline(entry: BaselineEntry): string[] {
+  const now = new Map<string, number>();
+  for (const f of applyRules([changeFor(entry)], DEFAULT_RULES)) {
+    now.set(f.id, Math.max(now.get(f.id) ?? -1, RISK_LEVEL_ORDER[f.severity]));
+  }
+  return entry.findings.filter((finding) => {
+    const [id, severity] = finding.split(":") as [string, RiskLevel];
+    return (now.get(id) ?? -1) < RISK_LEVEL_ORDER[severity];
+  });
+}
+
+describe("detection compared with bench/main-baseline.json", () => {
+  it("covers every sensitive-labeled corpus path and guard path", () => {
+    expect(baseline.ref).toMatch(/^[0-9a-f]{40}$/);
+    const keys = new Set(
+      baseline.entries.map((e) => `${e.path} <- ${e.previousPath ?? ""}`),
+    );
+    for (const entry of corpus) {
+      if (SENSITIVE.includes(entry.label)) {
+        expect(keys.has(`${entry.path} <- `), entry.path).toBe(true);
+      }
+    }
+    for (const line of guardPaths) {
+      const [path, previousPath] = line.split(" <- ");
+      expect(keys.has(`${path} <- ${previousPath ?? ""}`), line).toBe(true);
+    }
+  });
+
+  it.each(baseline.entries.map((e) => [e.path, e] as const))(
+    "%s keeps the baseline findings",
+    (_, entry) => {
+      const weaker = weakerThanBaseline(entry);
+      if (entry.previousPath === undefined && entry.path in ACCEPTED_WEAKER) {
+        expect(weaker, "stale ACCEPTED_WEAKER entry").not.toEqual([]);
+      } else {
+        expect(weaker).toEqual([]);
+      }
+    },
+  );
+
+  it("loses no high finding on a sensitive-labeled path", () => {
+    const lost: string[] = [];
+    for (const entry of baseline.entries) {
+      const corpusEntry = corpus.find((c) => c.path === entry.path);
+      if (!corpusEntry || !SENSITIVE.includes(corpusEntry.label)) continue;
+      for (const finding of weakerThanBaseline(entry)) {
+        if (finding.endsWith(":high")) lost.push(`${entry.path} ${finding}`);
+      }
+    }
+    expect(lost).toEqual([]);
   });
 });
