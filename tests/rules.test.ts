@@ -306,6 +306,32 @@ describe("sensitive-area rules on test files", () => {
     expect(findingFor(moved, "auth-file-touched")?.severity).toBe("high");
   });
 
+  it.each([
+    ["tests/auth/login.test.ts", "auth-file-touched", "high"],
+    ["tests/billing/invoice.test.ts", "billing-file-touched", "high"],
+    ["tests/security/headers.test.ts", "security-file-touched", "high"],
+    ["tests/pricing/table.test.ts", "pricing-copy-changed", "medium"],
+  ])(
+    "keeps the severity when test file %s is moved out of the test suite (%s)",
+    (previousPath, ruleId, severity) => {
+      const moved: ChangedFile = {
+        path: "src/moved.ts",
+        previousPath,
+        status: "renamed",
+      };
+      expect(findingFor(moved, ruleId)?.severity).toBe(severity);
+    },
+  );
+
+  it("lowers a test renamed within the test suite", () => {
+    const moved: ChangedFile = {
+      path: "tests/auth/session-login.test.ts",
+      previousPath: "tests/auth/login.test.ts",
+      status: "renamed",
+    };
+    expect(findingFor(moved, "auth-file-touched")?.severity).toBe("medium");
+  });
+
   it("lowers relative to a configured severity", () => {
     const rules = applyRuleSettings(DEFAULT_RULES, {
       "auth-file-touched": "medium",
@@ -1372,6 +1398,51 @@ describe("test-skipped", () => {
     "  test.skip(true, 'not ready');",
     "xdescribe('suite', () => {",
   ])("keeps skips that always apply at high: %s", (line) => {
+    expect(
+      hasRule(
+        [file("tests/a.test.ts", "modified", [line])],
+        "test-skipped",
+        "high",
+      ),
+    ).toBe(true);
+  });
+
+  it("ignores commas and keywords inside a quoted skip reason", () => {
+    expect(
+      hasRule(
+        [
+          file("tests/a.spec.ts", "modified", [
+            "  test.skip(isMobile, 'unsupported, async feature');",
+          ]),
+        ],
+        "test-skipped",
+        "medium",
+      ),
+    ).toBe(true);
+  });
+
+  it.each([
+    [["  it.skipIf(", "    true,", "  )('always', () => {"]],
+    [["  describe.runIf(", "    false,", "  )('never', () => {"]],
+    [["@pytest.mark.skipif(", "    True,", '    reason="always",', ")"]],
+  ])(
+    "keeps a skip high when its condition is not on the matched line: %j",
+    (lines) => {
+      expect(
+        hasRule(
+          [file("tests/a.test.ts", "modified", lines)],
+          "test-skipped",
+          "high",
+        ),
+      ).toBe(true);
+    },
+  );
+
+  it.each([
+    "  test.skip(title, runCase);",
+    "  test.skip(name, body)",
+    "  test.skip(cases[0].name, cases[0].run);",
+  ])("keeps test.skip(title, body) with a referenced body high: %s", (line) => {
     expect(
       hasRule(
         [file("tests/a.test.ts", "modified", [line])],

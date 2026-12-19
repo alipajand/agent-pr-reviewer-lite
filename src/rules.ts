@@ -110,10 +110,19 @@ function pathRule(spec: {
 }
 
 /**
- * True when the file is in the test suite. A rename counts only when both
- * paths are tests, so moving `src/auth/login.ts` into `tests/` is not lowered.
+ * The change a rename's previous-path view (see `ruleViews`) was made from.
+ * That view carries the old path as its `path`, so rules that need the real
+ * destination look it up here.
  */
-function isTestFile(file: ChangedFile): boolean {
+const RENAME_SOURCE_VIEWS = new WeakMap<ChangedFile, ChangedFile>();
+
+/**
+ * True when the change stays in the test suite: its destination is a test
+ * path and, for a rename, so is its source. Moving `src/auth/login.ts` into
+ * `tests/`, or `tests/auth/login.test.ts` out to `src/`, is not a test change.
+ */
+function isTestFile(view: ChangedFile): boolean {
+  const file = RENAME_SOURCE_VIEWS.get(view) ?? view;
   return (
     matchesAny(file.path, TEST_PATHS) &&
     (file.previousPath === undefined ||
@@ -428,42 +437,83 @@ const TEST_SKIP_PATTERNS = [
 // condition allows it, so they are reported one level lower than skips that
 // always apply and `.only`.
 const SKIP_IF_CALL =
-  /^\s*(?:it|test|describe|context|suite|bench)\.(skipIf|runIf)\s*\((.*)$/;
+  /^\s*(?:it|test|describe|context|suite|bench)\.(?:skipIf|runIf)\s*\((.*)$/;
 const PYTEST_SKIP_IF = /^\s*@pytest\.mark\.skipif\s*\((.*)$/;
 const PLAYWRIGHT_SKIP = /^\s*test\.skip\s*\((.*)$/;
-const ARROW_FUNCTION = /^(?:async\s+)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>/;
-const CALLBACK_ARGUMENT =
-  /,\s*(?:async\b|function\b|\([^)]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)/;
+const QUOTED = /^["'`]/;
+const BOOLEAN_LITERAL = /^(?:true|false|True|False)$/;
 
-/** The first argument when it is a bare `true`/`false` literal, else null. */
-function literalBoolean(args: string): boolean | null {
-  const m = /^\s*(true|false|True|False)\s*(?:[,)]|$)/.exec(args);
-  return m ? m[1].toLowerCase() === "true" : null;
+/**
+ * Split the text after a call's opening parenthesis into its top-level
+ * arguments. Commas inside quotes or brackets do not split. `closed` is false
+ * when the call does not end on this line, so its arguments are incomplete.
+ */
+function callArguments(text: string): { args: string[]; closed: boolean } {
+  const args: string[] = [];
+  let depth = 0;
+  let quote = "";
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === "\\") i++;
+      else if (ch === quote) quote = "";
+    } else if (ch === '"' || ch === "'" || ch === "`") {
+      quote = ch;
+    } else if (ch === "(" || ch === "[" || ch === "{") {
+      depth++;
+    } else if (ch === "]" || ch === "}") {
+      depth--;
+    } else if (ch === ")") {
+      if (depth === 0) {
+        args.push(text.slice(start, i).trim());
+        // `f()` has no arguments, not one empty one.
+        const none = args.length === 1 && args[0] === "";
+        return { args: none ? [] : args, closed: true };
+      }
+      depth--;
+    } else if (ch === "," && depth === 0) {
+      args.push(text.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  args.push(text.slice(start).trim());
+  return { args, closed: false };
 }
 
 /**
- * True for an added line that skips tests only under a condition:
- * `it.skipIf(cond)`, `describe.runIf(cond)`, `@pytest.mark.skipif(cond)`, and
- * Playwright's `test.skip(cond, "reason")` or `test.skip(({ browserName }) =>
- * ..., "reason")`. `skipIf(true)`, `runIf(false)`, `test.skip()`,
- * `test.skip(true)`, and `test.skip("title", fn)` always skip.
+ * A visible, non-literal condition: the first argument is complete on this
+ * line (followed by a top-level comma or the closing parenthesis) and is not
+ * `true` or `false`.
+ */
+function hasVisibleCondition(text: string): boolean {
+  const { args, closed } = callArguments(text);
+  const [first] = args;
+  const complete = closed || args.length > 1;
+  return complete && !!first && !BOOLEAN_LITERAL.test(first);
+}
+
+/**
+ * True for an added line that skips tests only under a condition visible on
+ * that line: `it.skipIf(cond)`, `describe.runIf(cond)`,
+ * `@pytest.mark.skipif(cond, ...)`, and Playwright's `test.skip(cond)`,
+ * `test.skip(cond, "reason")`, or `test.skip(({ browserName }) => ...,
+ * "reason")`. Anything else stays an unconditional skip: a literal condition,
+ * a condition on a later line, `test.skip()`, and `test.skip(title, body)`.
  */
 function isConditionalSkip(line: string): boolean {
-  const skipIf = SKIP_IF_CALL.exec(line);
-  if (skipIf) {
-    const literal = literalBoolean(skipIf[2]);
-    return literal === null || literal === (skipIf[1] === "runIf");
-  }
-  const pytest = PYTEST_SKIP_IF.exec(line);
-  if (pytest) return literalBoolean(pytest[1]) !== true;
+  const skipIf = SKIP_IF_CALL.exec(line) ?? PYTEST_SKIP_IF.exec(line);
+  if (skipIf) return hasVisibleCondition(skipIf[1]);
   const playwright = PLAYWRIGHT_SKIP.exec(line);
   if (!playwright) return false;
-  const args = playwright[1].trimStart();
-  if (args === "" || args.startsWith(")") || /^["'`]/.test(args)) return false;
-  if (literalBoolean(args) === true) return false;
-  if (ARROW_FUNCTION.test(args)) return true;
-  // `test.skip(title, () => {...})` declares a skipped test with a computed title.
-  return !CALLBACK_ARGUMENT.test(args);
+  // Only the Playwright form is lowered: the whole call is on this line, the
+  // first argument is a condition, and a second argument, if any, is a
+  // quoted description rather than a test body.
+  const { args, closed } = callArguments(playwright[1]);
+  if (!closed || args.length === 0 || args.length > 2) return false;
+  const [condition, description] = args;
+  if (QUOTED.test(condition) || BOOLEAN_LITERAL.test(condition)) return false;
+  return description === undefined || QUOTED.test(description);
 }
 
 // Suppressions in source files. Comment-based ones need the comment marker,
@@ -974,7 +1024,9 @@ function ruleViews(file: ChangedFile): ChangedFile[] {
   ) {
     return [file];
   }
-  return [file, { ...file, path: file.previousPath }];
+  const previousView = { ...file, path: file.previousPath };
+  RENAME_SOURCE_VIEWS.set(previousView, file);
+  return [file, previousView];
 }
 
 export function applyRules(
