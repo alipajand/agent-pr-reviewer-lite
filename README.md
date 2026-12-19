@@ -45,27 +45,27 @@ Agent-generated PRs often touch many files across many directories. A determinis
 
 ## Quick start
 
-`agent-pr-reviewer-lite` is not published to npm yet, and nobody owns that name there. Until it is published by this project, do not install it from the npm registry: a package someone else registers under that name would run in your CI. Run a release from GitHub instead (the CLI is built during install), pinned to the release's commit SHA, because tags can be moved. `71965e4dec2bd54075e0620a8b3be0622fba4666` is `v1.0.0`.
+`agent-pr-reviewer-lite` is not published to npm yet. This project will publish it as `@alipajand/agent-pr-reviewer-lite`; do not install the unscoped `agent-pr-reviewer-lite` from the npm registry: a package someone else registers under that name would run in your CI. Run a release from GitHub instead (the CLI is built during install), pinned to the release's commit SHA, because tags can be moved. `a4d8ce8d21c2368dd6b828061966efedaea05c73` is `v1.1.0`.
 
 ```bash
 # Run against main (works on npm 11 and npm 12)
 npx --yes --allow-git=all \
-  --package=github:alipajand/agent-pr-reviewer-lite#71965e4dec2bd54075e0620a8b3be0622fba4666 \
+  --package=github:alipajand/agent-pr-reviewer-lite#a4d8ce8d21c2368dd6b828061966efedaea05c73 \
   -- agent-pr-reviewer-lite --base main
 
 # Fail CI if risk is high or above (the default)
 npx --yes --allow-git=all \
-  --package=github:alipajand/agent-pr-reviewer-lite#71965e4dec2bd54075e0620a8b3be0622fba4666 \
+  --package=github:alipajand/agent-pr-reviewer-lite#a4d8ce8d21c2368dd6b828061966efedaea05c73 \
   -- agent-pr-reviewer-lite --base origin/main --head HEAD --fail-on high
 ```
 
 - `--allow-git=all` is required on npm 12, which refuses packages fetched from git by default (`EALLOWGIT: Fetching packages of type "git" have been disabled`). npm 11 accepts the flag too. Use npm 11 or later (Node 24 ships npm 11): npm 10, the default on Node 22, exits with code 1 and no message when `npx` runs a package from git.
-- Prefer `npx` to `npm install -g`. On npm 11, a global install from git fails while building the CLI: npm runs the `prepare` build as another global install, so TypeScript and `@types/node` are never installed and the build stops with `tsc: command not found` or `TS2688: Cannot find type definition file for 'node'`. On npm 12, `npm install -g --allow-git=all github:alipajand/agent-pr-reviewer-lite#71965e4dec2bd54075e0620a8b3be0622fba4666` works.
-- To add it to a project with pnpm, run `pnpm add -D github:alipajand/agent-pr-reviewer-lite#71965e4dec2bd54075e0620a8b3be0622fba4666`. pnpm 11 and later skip the build of a git package until you allow it in `pnpm-workspace.yaml`, so add the entry pnpm prints:
+- Prefer `npx` to `npm install -g`. On npm 11, a global install from git fails while building the CLI: npm runs the `prepare` build as another global install, so TypeScript and `@types/node` are never installed and the build stops with `tsc: command not found` or `TS2688: Cannot find type definition file for 'node'`. On npm 12, `npm install -g --allow-git=all github:alipajand/agent-pr-reviewer-lite#a4d8ce8d21c2368dd6b828061966efedaea05c73` works.
+- To add it to a project with pnpm, run `pnpm add -D github:alipajand/agent-pr-reviewer-lite#a4d8ce8d21c2368dd6b828061966efedaea05c73`. pnpm 11 and later skip the build of a git package until you allow it in `pnpm-workspace.yaml`, so add the entry pnpm prints:
 
   ```yaml
   allowBuilds:
-    "agent-pr-reviewer-lite@https://codeload.github.com/alipajand/agent-pr-reviewer-lite/tar.gz/71965e4dec2bd54075e0620a8b3be0622fba4666": true
+    "@alipajand/agent-pr-reviewer-lite@https://codeload.github.com/alipajand/agent-pr-reviewer-lite/tar.gz/a4d8ce8d21c2368dd6b828061966efedaea05c73": true
   ```
 
   Then run it with `pnpm agent-pr-reviewer-lite --base main`.
@@ -301,7 +301,7 @@ jobs:
       - name: Run agent-pr-reviewer-lite
         run: |
           npx --yes --allow-git=all \
-            --package=github:alipajand/agent-pr-reviewer-lite#71965e4dec2bd54075e0620a8b3be0622fba4666 \
+            --package=github:alipajand/agent-pr-reviewer-lite#a4d8ce8d21c2368dd6b828061966efedaea05c73 \
             -- agent-pr-reviewer-lite \
             --base "origin/${BASE_REF}" \
             --head HEAD \
