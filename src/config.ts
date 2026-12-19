@@ -1,4 +1,4 @@
-import { resolve } from "node:path";
+import { resolve, sep } from "node:path";
 import { compileGlob } from "./glob.js";
 import { BUILTIN_PRESET_NAMES } from "./rules.js";
 import { readFileAtRef } from "./git.js";
@@ -207,9 +207,11 @@ function parseConfig(raw: unknown): Config {
  * - Returns `null` when no config file is found during auto-discovery.
  */
 export function loadConfig(configPath?: string, cwd?: string): Config | null {
+  // Joined by hand: bundlers such as @vercel/ncc rewrite `resolve(dir, "<name>")`
+  // into a path inside the bundle when a file of that name exists in the package.
   const filePath = configPath
     ? resolve(configPath)
-    : resolve(cwd ?? process.cwd(), CONFIG_FILE_NAME);
+    : `${resolve(cwd ?? process.cwd())}${sep}${CONFIG_FILE_NAME}`;
 
   // The config usually comes from the repository under review: refuse FIFOs,
   // devices, and oversized files that could hang or exhaust the process.
