@@ -85,6 +85,13 @@ describe("public API — risk engine", () => {
 });
 
 describe("public API — reporters", () => {
+  it("exports reviewChanges and ReviewError", () => {
+    expect(typeof api.reviewChanges).toBe("function");
+    const err = new api.ReviewError("config", "bad");
+    expect(err).toBeInstanceOf(Error);
+    expect(err.stage).toBe("config");
+  });
+
   it("exports the reporter render functions", () => {
     expect(typeof api.renderText).toBe("function");
     expect(typeof api.renderJson).toBe("function");
