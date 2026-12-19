@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { compileGlob } from "./glob.js";
 import { readFileAtRef } from "./git.js";
 import { readRegularFileSync } from "./readFile.js";
@@ -9,7 +10,8 @@ export const CODEOWNERS_LOCATIONS = [
   "docs/CODEOWNERS",
 ];
 
-const MAX_CODEOWNERS_BYTES = 512 * 1024;
+// GitHub ignores CODEOWNERS files larger than 3 MB.
+const MAX_CODEOWNERS_BYTES = 3 * 1024 * 1024;
 
 export type CodeownersRule = {
   pattern: string;
@@ -74,9 +76,12 @@ export function ownersFor(rules: CodeownersRule[], path: string): string[] {
   return owners;
 }
 
-function readWorkingTreeFile(path: string): string | null {
+function readWorkingTreeFile(path: string, cwd?: string): string | null {
   try {
-    const read = readRegularFileSync(path, MAX_CODEOWNERS_BYTES);
+    const read = readRegularFileSync(
+      cwd ? join(cwd, path) : path,
+      MAX_CODEOWNERS_BYTES,
+    );
     return read.status === "ok" ? read.content : null;
   } catch {
     return null;
@@ -86,19 +91,20 @@ function readWorkingTreeFile(path: string): string | null {
 /**
  * Load CODEOWNERS rules. With a `ref` (the PR base), the file is read from
  * that ref, since GitHub enforces the base branch's CODEOWNERS and a pull
- * request cannot change who owns its own files. Without one, or when git
- * cannot read it, the working tree is used. Returns [] when there is none.
+ * request cannot change who owns its own files. Without a ref the working
+ * tree is used. When the ref cannot be read, no owners are returned: the
+ * working tree is the pull request's copy. Returns [] when there is none.
  */
-export function loadCodeowners(ref?: string): CodeownersRule[] {
+export function loadCodeowners(ref?: string, cwd?: string): CodeownersRule[] {
   for (const location of CODEOWNERS_LOCATIONS) {
     let text: string | null;
     try {
       text = ref
-        ? readFileAtRef(ref, location, MAX_CODEOWNERS_BYTES)
-        : readWorkingTreeFile(location);
+        ? readFileAtRef(ref, location, MAX_CODEOWNERS_BYTES, cwd)
+        : readWorkingTreeFile(location, cwd);
     } catch {
-      // git could not read the ref at all (for example outside a checkout).
-      text = readWorkingTreeFile(location);
+      // Never fall back to the working tree: it is the pull request's copy.
+      return [];
     }
     if (text !== null) return parseCodeowners(text);
   }

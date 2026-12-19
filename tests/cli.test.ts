@@ -128,7 +128,13 @@ function setup(): string {
 // ─── argument validation ──────────────────────────────────────────────────────
 
 describe("run — argument validation", () => {
-  it("exits 1 with a helpful message for an invalid --format", async () => {
+  it("exits 2 for an unknown option", async () => {
+    setup();
+    const { exitCode } = await runCli(["--no-such-flag"]);
+    expect(exitCode).toBe(2);
+  });
+
+  it("exits 2 with a helpful message for an invalid --format", async () => {
     setup();
     const { exitCode, stderr } = await runCli([
       "--base",
@@ -138,11 +144,11 @@ describe("run — argument validation", () => {
       "--format",
       "xml",
     ]);
-    expect(exitCode).toBe(1);
+    expect(exitCode).toBe(2);
     expect(stderr).toMatch(/--format "xml" is not valid/);
   });
 
-  it("exits 1 with a helpful message for an invalid --fail-on", async () => {
+  it("exits 2 with a helpful message for an invalid --fail-on", async () => {
     setup();
     const { exitCode, stderr } = await runCli([
       "--base",
@@ -152,7 +158,7 @@ describe("run — argument validation", () => {
       "--fail-on",
       "critical",
     ]);
-    expect(exitCode).toBe(1);
+    expect(exitCode).toBe(2);
     expect(stderr).toMatch(/--fail-on "critical" is not valid/);
   });
 });

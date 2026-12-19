@@ -1,4 +1,4 @@
-import { resolve } from "node:path";
+import { resolve, sep } from "node:path";
 import { compileGlob } from "./glob.js";
 import { BUILTIN_PRESET_NAMES } from "./rules.js";
 import { readFileAtRef } from "./git.js";
@@ -207,9 +207,11 @@ function parseConfig(raw: unknown): Config {
  * - Returns `null` when no config file is found during auto-discovery.
  */
 export function loadConfig(configPath?: string, cwd?: string): Config | null {
+  // Joined by hand: bundlers such as @vercel/ncc rewrite `resolve(dir, "<name>")`
+  // into a path inside the bundle when a file of that name exists in the package.
   const filePath = configPath
     ? resolve(configPath)
-    : resolve(cwd ?? process.cwd(), CONFIG_FILE_NAME);
+    : `${resolve(cwd ?? process.cwd())}${sep}${CONFIG_FILE_NAME}`;
 
   // The config usually comes from the repository under review: refuse FIFOs,
   // devices, and oversized files that could hang or exhaust the process.
@@ -244,15 +246,21 @@ export function loadConfig(configPath?: string, cwd?: string): Config | null {
  * Load the config from git `ref` (for example origin/main) instead of the
  * working tree. In CI the working tree is the pull request itself, so a PR
  * could otherwise change the settings that decide its own review.
- * Returns null when the file does not exist at `ref`.
+ * Returns null when the auto-discovered file does not exist at `ref`, and
+ * throws when an explicit `configPath` does not.
  */
 export function loadConfigFromRef(
   ref: string,
   configPath?: string,
+  cwd?: string,
 ): Config | null {
   const rel = configPath ?? CONFIG_FILE_NAME;
-  const text = readFileAtRef(ref, rel, MAX_CONFIG_BYTES);
-  if (text === null) return null;
+  const text = readFileAtRef(ref, rel, MAX_CONFIG_BYTES, cwd);
+  if (text === null) {
+    // Like loadConfig: a file named explicitly must exist.
+    if (configPath) throw new Error(`Config file not found at ${ref}: ${rel}`);
+    return null;
+  }
 
   let raw: unknown;
   try {

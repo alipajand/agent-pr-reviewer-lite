@@ -1,9 +1,47 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { dependencyNames } from "./dependencies.js";
 import type { ChangedFile, ChangeStatus } from "./types.js";
 
 /** Large monorepo diffs exceed Node's 1 MiB default; beyond this, fail loudly. */
 const MAX_GIT_OUTPUT_BYTES = 64 * 1024 * 1024;
+
+/**
+ * Variables that point git at a repository other than the one `cwd` is in.
+ * An explicit `cwd` names the repository to review, so they are dropped.
+ */
+const REPOSITORY_LOCATION_VARIABLES = [
+  "GIT_DIR",
+  "GIT_WORK_TREE",
+  "GIT_INDEX_FILE",
+  "GIT_COMMON_DIR",
+  "GIT_OBJECT_DIRECTORY",
+  "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+  "GIT_NAMESPACE",
+];
+
+/**
+ * Environment for every git call. The directory under review can contain
+ * files a pull request committed, including the layout of a bare repository
+ * (`HEAD`, `objects/`, `refs/`, `config`). With `safe.bareRepository=explicit`
+ * git's discovery never uses such a directory, so its config, which can run
+ * commands, is never read. Appended after any `GIT_CONFIG_COUNT` entries.
+ */
+export function gitEnvironment(
+  cwd?: string,
+  env: NodeJS.ProcessEnv = process.env,
+): NodeJS.ProcessEnv {
+  const result: NodeJS.ProcessEnv = { ...env };
+  if (cwd !== undefined) {
+    for (const name of REPOSITORY_LOCATION_VARIABLES) delete result[name];
+  }
+  const existing = Number(result.GIT_CONFIG_COUNT ?? "0");
+  const index = Number.isInteger(existing) && existing > 0 ? existing : 0;
+  result[`GIT_CONFIG_KEY_${index}`] = "safe.bareRepository";
+  result[`GIT_CONFIG_VALUE_${index}`] = "explicit";
+  result.GIT_CONFIG_COUNT = String(index + 1);
+  return result;
+}
 
 /**
  * Reject refs containing null bytes before they reach execFileSync, which
@@ -139,9 +177,6 @@ export function getChangedFilesFromInput(source: string): ChangedFile[] {
   return parseChangedFilesInput(content);
 }
 
-/** Added lines kept per file; enough for content rules without unbounded memory. */
-const MAX_ADDED_LINES_PER_FILE = 5000;
-
 const C_ESCAPES: Record<string, number> = {
   a: 7,
   b: 8,
@@ -186,27 +221,36 @@ export function unquoteGitPath(value: string): string {
  * Map each file in a unified diff to its added lines (without the leading
  * `+`). Paths come from the `+++ b/<path>` header, unquoted; deleted files
  * (`+++ /dev/null`) have no entry.
+ *
+ * A `+++` line is a header only between `diff --git` and the file's first
+ * hunk: inside a hunk it is an added line that starts with `++`, so content
+ * such as `++ b/other.txt` cannot redirect the lines after it to another file.
  */
 export function parseAddedLines(diff: string): Map<string, string[]> {
   const byFile = new Map<string, string[]>();
   let current: string[] | null = null;
+  let inHeader = false;
 
   for (const line of diff.split("\n")) {
     if (line.startsWith("diff --git ")) {
       current = null;
-    } else if (line.startsWith("+++ ")) {
-      const target = unquoteGitPath(line.slice(4));
+      inHeader = true;
+    } else if (inHeader && line.startsWith("+++ ")) {
+      let target = line.slice(4);
+      // Git ends an unquoted header path that contains a space with a tab.
+      if (!target.startsWith('"') && target.endsWith("\t")) {
+        target = target.slice(0, -1);
+      }
+      target = unquoteGitPath(target);
       if (target === "/dev/null" || !target.startsWith("b/")) {
         current = null;
       } else {
         current = [];
         byFile.set(target.slice(2), current);
       }
-    } else if (
-      current &&
-      line.startsWith("+") &&
-      current.length < MAX_ADDED_LINES_PER_FILE
-    ) {
+    } else if (line.startsWith("@@")) {
+      inHeader = false;
+    } else if (!inHeader && current && line.startsWith("+")) {
       current.push(line.slice(1));
     }
   }
@@ -215,8 +259,7 @@ export function parseAddedLines(diff: string): Map<string, string[]> {
 
 /**
  * Added lines for every changed file, from one `git diff` call. Returns null
- * when the diff cannot be produced (for example when it exceeds the buffer),
- * so callers fall back to path-only rules.
+ * when the diff cannot be produced (for example when it exceeds the buffer).
  *
  * The diff is forced to a plain, predictable form regardless of user or repo
  * config: no colour, external diff drivers, textconv filters, or custom
@@ -225,6 +268,7 @@ export function parseAddedLines(diff: string): Map<string, string[]> {
 export function getAddedLinesByFile(
   base: string,
   head: string,
+  cwd?: string,
 ): Map<string, string[]> | null {
   try {
     const output = execFileSync(
@@ -234,13 +278,21 @@ export function getAddedLinesByFile(
         "--no-color",
         "--no-ext-diff",
         "--no-textconv",
+        // `* -diff` in .gitattributes would otherwise print "Binary files
+        // differ" and hide every added line from the content rules.
+        "--text",
         "--src-prefix=a/",
         "--dst-prefix=b/",
         "-U0",
         "--end-of-options",
         `${base}...${head}`,
       ],
-      { encoding: "utf8", maxBuffer: MAX_GIT_OUTPUT_BYTES },
+      {
+        encoding: "utf8",
+        maxBuffer: MAX_GIT_OUTPUT_BYTES,
+        cwd,
+        env: gitEnvironment(cwd),
+      },
     );
     return parseAddedLines(output);
   } catch {
@@ -255,7 +307,11 @@ export function getAddedLinesByFile(
  * shell metacharacters in base or head are inert — git receives them as
  * literal string arguments and rejects unknown refs normally.
  */
-export function getChangedFiles(base: string, head: string): ChangedFile[] {
+export function getChangedFiles(
+  base: string,
+  head: string,
+  cwd?: string,
+): ChangedFile[] {
   assertSafeRef(base, "--base");
   assertSafeRef(head, "--head");
 
@@ -271,7 +327,12 @@ export function getChangedFiles(base: string, head: string): ChangedFile[] {
         "--end-of-options",
         `${base}...${head}`,
       ],
-      { encoding: "utf8", maxBuffer: MAX_GIT_OUTPUT_BYTES },
+      {
+        encoding: "utf8",
+        maxBuffer: MAX_GIT_OUTPUT_BYTES,
+        cwd,
+        env: gitEnvironment(cwd),
+      },
     );
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -280,14 +341,117 @@ export function getChangedFiles(base: string, head: string): ChangedFile[] {
 
   const files = parseNameStatusZ(output);
 
-  const addedLines = files.length > 0 ? getAddedLinesByFile(base, head) : null;
+  if (files.length === 0) return files;
+
+  // Content rules (skipped tests, suppressions, agent commands) read the added
+  // lines, so a diff that cannot be read must fail the review, not pass it.
+  const addedLines = getAddedLinesByFile(base, head, cwd);
+  if (addedLines === null) {
+    throw new Error(
+      `Failed to read the added lines of ${base}...${head} (the diff may be larger than ${MAX_GIT_OUTPUT_BYTES} bytes)`,
+    );
+  }
   for (const file of files) {
     if (file.status === "deleted") continue;
-    const lines = addedLines?.get(file.path);
+    const lines = addedLines.get(file.path);
     if (lines) file.addedLines = lines;
   }
 
+  setAddedDependencies(files, base, head, cwd);
   return files;
+}
+
+/** package.json files larger than this are not parsed for dependencies. */
+const MAX_PACKAGE_JSON_BYTES = 1024 * 1024;
+
+/**
+ * Contents of the repository-root-relative `path` at `ref`, or null when it
+ * does not exist there or cannot be read within `maxBytes`.
+ */
+function readBlob(
+  ref: string,
+  path: string,
+  maxBytes: number,
+  cwd?: string,
+): string | null {
+  try {
+    return execFileSync(
+      "git",
+      ["show", "--no-textconv", "--end-of-options", `${ref}:${path}`],
+      {
+        encoding: "utf8",
+        maxBuffer: maxBytes,
+        stdio: ["ignore", "pipe", "ignore"],
+        cwd,
+        env: gitEnvironment(cwd),
+      },
+    );
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Set `addedDependencies` on each changed package.json from the dependency
+ * names at the merge base and at head. Reading the added lines alone misses
+ * the usual change, a new entry in an existing `dependencies` block, because
+ * the diff has no context lines. Files that cannot be read or parsed keep the
+ * added-line fallback.
+ */
+function setAddedDependencies(
+  files: ChangedFile[],
+  base: string,
+  head: string,
+  cwd?: string,
+): void {
+  const manifests = files.filter(
+    (f) =>
+      f.status !== "deleted" &&
+      (f.path === "package.json" || f.path.endsWith("/package.json")),
+  );
+  if (manifests.length === 0) return;
+
+  let mergeBase: string;
+  try {
+    mergeBase = execFileSync(
+      "git",
+      ["merge-base", "--end-of-options", base, head],
+      {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+        cwd,
+        env: gitEnvironment(cwd),
+      },
+    ).trim();
+  } catch {
+    return;
+  }
+
+  for (const file of manifests) {
+    const headText = readBlob(head, file.path, MAX_PACKAGE_JSON_BYTES, cwd);
+    const headDeps = headText === null ? null : dependencyNames(headText);
+    if (headDeps === null) continue;
+
+    let baseDeps: Set<string> | null = new Set<string>();
+    if (file.status !== "added") {
+      // A base manifest that cannot be read (too large, or no previous path)
+      // must not make every head dependency look new: leave the file to the
+      // added-lines check instead.
+      const basePath = file.previousPath ?? file.path;
+      const baseText = readBlob(
+        mergeBase,
+        basePath,
+        MAX_PACKAGE_JSON_BYTES,
+        cwd,
+      );
+      baseDeps = baseText === null ? null : dependencyNames(baseText);
+    }
+    if (baseDeps === null) continue;
+
+    file.addedDependencies = [...headDeps].filter(
+      (name) => !baseDeps.has(name),
+    );
+  }
 }
 
 /**
@@ -299,6 +463,7 @@ export function readFileAtRef(
   ref: string,
   filePath: string,
   maxBytes: number,
+  cwd?: string,
 ): string | null {
   assertSafeRef(ref, "--config-ref");
   const rel = filePath.replace(/\\/g, "/").replace(/^\.\//, "");
@@ -310,6 +475,8 @@ export function readFileAtRef(
         encoding: "utf8",
         maxBuffer: maxBytes,
         stdio: ["ignore", "pipe", "pipe"],
+        cwd,
+        env: gitEnvironment(cwd),
       },
     );
   } catch (err) {

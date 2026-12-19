@@ -183,9 +183,13 @@ const PUBLIC_ROUTE_PATHS = [
   /^src\/pages\//,
 ];
 
-/** Matches the auto-discovered config file anywhere in the tree. */
+/**
+ * Matches the auto-discovered config file anywhere in the tree. Case-insensitive
+ * because macOS and Windows runners open `AGENT-PR-REVIEWER-LITE.CONFIG.JSON`
+ * as the config file.
+ */
 export const REVIEWER_CONFIG_PATH =
-  /(?:^|\/)agent-pr-reviewer-lite\.config\.json$/;
+  /(?:^|\/)agent-pr-reviewer-lite\.config\.json$/i;
 
 // `plans` must be a whole word in the path (`app/plans/`, `Plans.tsx`,
 // `user_plans.ts`): the singular `plan` names unrelated code such as
@@ -841,9 +845,9 @@ export const DEFAULT_RULES: Rule[] = [
       ) {
         return null;
       }
-      if (!file.addedLines || file.addedLines.length === 0) return null;
-
-      const added = extractAddedDependencies(file.addedLines);
+      const added =
+        file.addedDependencies ??
+        (file.addedLines ? extractAddedDependencies(file.addedLines) : []);
       if (added.length === 0) return null;
 
       return added.map((name) =>
@@ -1055,10 +1059,14 @@ export function applyRuleSettings(
     }
   }
 
+  // Own properties only: a rule ID such as `constructor` must not read
+  // Object.prototype and turn a function into a severity.
+  const settingFor = (id: string): RuleSetting | undefined =>
+    Object.hasOwn(settings, id) ? settings[id] : undefined;
   return rules
-    .filter((rule) => settings[rule.id] !== "off")
+    .filter((rule) => settingFor(rule.id) !== "off")
     .map((rule) => {
-      const setting = settings[rule.id];
+      const setting = settingFor(rule.id);
       return setting && setting !== "off" && setting !== rule.severity
         ? { ...rule, severity: setting }
         : rule;
