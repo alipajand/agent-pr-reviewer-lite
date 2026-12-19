@@ -831,7 +831,8 @@ export const DEFAULT_RULES: Rule[] = [
       const matched = firstMatchingPattern(file.path, GENERATED_PATHS);
       if (matched) {
         return {
-          reason: `Generated file '${file.path}' was manually ${file.status} — regenerate instead of editing by hand`,
+          // A regenerated file looks the same in a diff as a hand-edited one.
+          reason: `Generated file '${file.path}' changed — check that it was regenerated, not edited by hand`,
           explain: `Matched built-in path pattern ${matched.toString()}`,
         };
       }

@@ -637,6 +637,17 @@ describe("generated-file-edited", () => {
     const f = findings.find((x) => x.id === "generated-file-edited");
     expect(f?.requiredReview).toBe("generated file");
   });
+
+  it("does not assume the file was edited by hand", () => {
+    const path = "src/graphql/generated/types.ts";
+    const f = applyRules([file(path)], DEFAULT_RULES).find(
+      (x) => x.id === "generated-file-edited",
+    );
+    expect(f?.severity).toBe("medium");
+    expect(f?.reason).toBe(
+      `Generated file '${path}' changed — check that it was regenerated, not edited by hand`,
+    );
+  });
 });
 
 // ---------------------------------------------------------------------------

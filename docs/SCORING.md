@@ -80,7 +80,7 @@ export function shouldFail(overallRisk: RiskLevel, failOn: RiskLevel): boolean {
 | `test-skipped`                   | **high** | Skipping or focusing tests hides failures from CI (conditional skips: medium)              |
 | `env-var-file-changed`           | medium   | Env file changes can expose or break secrets                                               |
 | `package-lock-changed`           | medium   | Lockfile changes can introduce supply chain issues                                         |
-| `generated-file-edited`          | medium   | Manual edits to generated files drift from source of truth                                 |
+| `generated-file-edited`          | medium   | Hand edits to generated files drift from their source; check it was regenerated            |
 | `public-route-changed`           | medium   | Page route changes can change who can reach a page, or break SEO, redirects, or user flows |
 | `pricing-copy-changed`           | medium   | Pricing copy changes affect revenue and user expectations                                  |
 | `dependency-added`               | medium   | New deps introduce maintenance and security surface                                        |
