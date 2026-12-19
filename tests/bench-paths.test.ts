@@ -237,21 +237,39 @@ const guardPaths = readFileSync(
   .split("\n")
   .filter((line) => line.trim() && !line.startsWith("#"));
 
+/** The origin/main commit `bench/main-baseline.json` was generated from. */
+const BASELINE_REF = "1c1071dc876001ff12e4788fd31256de09d3bc78";
+
 /**
  * Paths where the current rules report less than the baseline, each with the
- * reason it is accepted. Keep this list short; every entry must still be
- * weaker than the baseline, so a stale one fails.
+ * reason it is accepted and every finding the rules must report for it now
+ * (rule id and severity, sorted). Keep this list short: its size is asserted,
+ * an entry that is no longer weaker fails, and so does any other change to
+ * its findings.
  */
-const ACCEPTED_WEAKER: Record<string, string> = {
-  ".husky/checkout-guard":
-    "git hook: git-hooks-changed reports it; checkout here is git's, not a purchase",
-  ".githooks/post-checkout":
-    "git's post-checkout hook: git-hooks-changed reports it at medium",
-  "src/accounts/registered-plans/index.ts":
-    "issue #70: a registered plan is a retirement account type, not a pricing plan",
-  "app/api/push-subscription/route.ts":
-    "a Web Push subscription endpoint; push is in the same path segment",
-};
+const ACCEPTED_WEAKER: Record<string, { reason: string; findings: string[] }> =
+  {
+    ".husky/checkout-guard": {
+      reason:
+        "git hook: git-hooks-changed reports it; checkout here is git's, not a purchase",
+      findings: ["git-hooks-changed:medium"],
+    },
+    ".githooks/post-checkout": {
+      reason:
+        "git's post-checkout hook: git-hooks-changed reports it at medium",
+      findings: ["git-hooks-changed:medium"],
+    },
+    "src/accounts/registered-plans/index.ts": {
+      reason:
+        "issue #70: a registered plan is a retirement account type, not a pricing plan",
+      findings: [],
+    },
+    "app/api/push-subscription/route.ts": {
+      reason:
+        "a Web Push subscription endpoint; push is in the same path segment",
+      findings: [],
+    },
+  };
 
 function changeFor(entry: {
   path: string;
@@ -275,8 +293,21 @@ function weakerThanBaseline(entry: BaselineEntry): string[] {
 }
 
 describe("detection compared with bench/main-baseline.json", () => {
+  it("was generated from the pinned reference commit", () => {
+    expect(baseline.ref).toBe(BASELINE_REF);
+  });
+
+  it("accepts exactly four weaker paths, all in the baseline", () => {
+    expect(Object.keys(ACCEPTED_WEAKER)).toHaveLength(4);
+    for (const path of Object.keys(ACCEPTED_WEAKER)) {
+      expect(
+        baseline.entries.some((e) => e.path === path && !e.previousPath),
+        path,
+      ).toBe(true);
+    }
+  });
+
   it("covers every sensitive-labeled corpus path and guard path", () => {
-    expect(baseline.ref).toMatch(/^[0-9a-f]{40}$/);
     const keys = new Set(
       baseline.entries.map((e) => `${e.path} <- ${e.previousPath ?? ""}`),
     );
@@ -295,8 +326,16 @@ describe("detection compared with bench/main-baseline.json", () => {
     "%s keeps the baseline findings",
     (_, entry) => {
       const weaker = weakerThanBaseline(entry);
-      if (entry.previousPath === undefined && entry.path in ACCEPTED_WEAKER) {
+      const accepted =
+        entry.previousPath === undefined
+          ? ACCEPTED_WEAKER[entry.path]
+          : undefined;
+      if (accepted) {
         expect(weaker, "stale ACCEPTED_WEAKER entry").not.toEqual([]);
+        const now = applyRules([changeFor(entry)], DEFAULT_RULES)
+          .map((f) => `${f.id}:${f.severity}`)
+          .sort();
+        expect(now).toEqual(accepted.findings);
       } else {
         expect(weaker).toEqual([]);
       }
