@@ -897,17 +897,17 @@ describe("sensitive-area keywords that mean something else", () => {
     // calendar, GraphQL, and push subscriptions are not paid subscriptions
     "packages/features/calendar-subscription/lib/sync.ts",
     "src/__tests__/graphqlSubscriptions.ts",
-    "src/push/subscriptions.ts",
+    "app/api/push-subscription/route.ts",
     // domain plans are not pricing plans
     "src/accounts/registered-plans/index.ts",
     "app/meal-plans/page.tsx",
     "docs/guides/query-plans.mdx",
     "mealie/alembic/versions/add_households_filter_to_meal_plans.py",
-    // legal and settings policies are not access policies
+    // legal policies are not access policies
     "docs/privacy-policy.md",
-    "content/legal/cookie-policy.md",
-    "docs/contributing/ai-usage-policy.md",
-    "src/booking/confirmation-policy.ts",
+    "docs/acceptable-use-policy.md",
+    "content/legal/cancellation-policy.md",
+    "content/legal/shipping-policy.md",
   ])("does not report %s as a sensitive area", (path) => {
     expect(areaFindings(file(path))).toEqual([]);
   });
@@ -925,35 +925,75 @@ describe("sensitive-area keywords that mean something else", () => {
     ).toBe(true);
   });
 
-  it("reports payments in a finance-domain file name one level lower", () => {
-    const f = applyRules(
-      [file("src/forecast/card-payments-term.ts")],
-      DEFAULT_RULES,
-    ).find((x) => x.id === "billing-file-touched");
-    expect(f?.severity).toBe("medium");
-    expect(f?.explain).toContain("finance-domain folder 'forecast'");
+  const BILLING_AND_PRICING = [
+    "billing-file-touched:high",
+    "pricing-copy-changed:medium",
+  ];
+
+  it.each([
+    // the word before the keyword is in a previous folder, not the same segment
+    ["src/push/subscriptions.ts", BILLING_AND_PRICING],
+    ["src/realtime/subscriptions/renew.ts", BILLING_AND_PRICING],
+    ["src/notifications/subscription.ts", BILLING_AND_PRICING],
+    ["src/feed/subscription.ts", BILLING_AND_PRICING],
+    ["src/graphql/subscription.ts", BILLING_AND_PRICING],
+    ["src/release/plans.ts", ["pricing-copy-changed:medium"]],
+    ["src/event/policy.ts", ["security-file-touched:high"]],
+    ["src/support/policy.ts", ["security-file-touched:high"]],
+    ["src/use/policy.ts", ["security-file-touched:high"]],
+    // policies that may control access
+    ["src/hooks/use-policy.ts", ["security-file-touched:high"]],
+    ["src/iam/use-policy.ts", ["security-file-touched:high"]],
+    ["infra/eventbridge/event-policy.json", ["security-file-touched:high"]],
+    ["src/server/cookie-policy.ts", ["security-file-touched:high"]],
+    ["src/authz/usage-policy.ts", ["security-file-touched:high"]],
+    ["src/booking/confirmation-policy.ts", ["security-file-touched:high"]],
+    // checkout outside CI and git-hook paths
+    ["app/(shop)/post-checkout/route.ts", BILLING_AND_PRICING],
+    ["src/routes/post-checkout", BILLING_AND_PRICING],
+    [".github/checkout/handler.ts", BILLING_AND_PRICING],
+    [".gitlab/scripts/checkout-session.ts", BILLING_AND_PRICING],
+    // payment code in finance-domain folders
+    ["src/loans/payment-processor.ts", ["billing-file-touched:high"]],
+    ["src/mortgage/PaymentGateway.ts", ["billing-file-touched:high"]],
+    ["apps/debt-collection/payment-intent.ts", ["billing-file-touched:high"]],
+    ["src/loan-servicing/ach-payment.ts", ["billing-file-touched:high"]],
+    ["src/loans/repayment.ts", ["billing-file-touched:high"]],
+    ["src/budget/payment-webhook.ts", ["billing-file-touched:high"]],
+    [
+      "src/forecasting-service/payment-capture.ts",
+      ["billing-file-touched:high"],
+    ],
+    ["src/forecast/card-payments-term.ts", ["billing-file-touched:high"]],
+  ])("keeps reporting %s", (path, expected) => {
+    expect(areaFindings(file(path))).toEqual(expect.arrayContaining(expected));
   });
 
-  it("does not lower a finance-domain payment file again when it is a test", () => {
+  it("reports a finance-domain payment test file one level lower, like any test", () => {
     expect(areaFindings(file("tests/forecast/card-payments.test.ts"))).toEqual([
       "billing-file-touched:medium",
     ]);
   });
 
-  it("keeps the severity when a payment file is renamed into a finance folder", () => {
-    const moved: ChangedFile = {
-      path: "src/forecast/card-payments-term.ts",
-      previousPath: "src/payments/processor.ts",
-      status: "renamed",
-    };
-    expect(areaFindings(moved)).toEqual(["billing-file-touched:high"]);
-  });
+  it.each([
+    ["src/billing/calendar-subscription.ts", BILLING_AND_PRICING],
+    ["src/payments/calendar-subscription.ts", BILLING_AND_PRICING],
+    ["billing/privacy-policy.ts", ["security-file-touched:high"]],
+  ])(
+    "does not skip a keyword when %s has another sensitive-area match",
+    (path, expected) => {
+      expect(areaFindings(file(path))).toEqual(
+        expect.arrayContaining(expected),
+      );
+    },
+  );
 
-  it("does not drop a keyword when another keyword in the path matches", () => {
-    expect(areaFindings(file("src/billing/calendar-subscription.ts"))).toEqual([
-      "billing-file-touched:high",
-      "pricing-copy-changed:medium",
-    ]);
+  it("stays fast on a long path full of skipped keywords", () => {
+    const path = `src/${"privacy-policy-".repeat(10000)}.ts`;
+    const start = performance.now();
+    expect(areaFindings(file(path))).toEqual([]);
+    // Linear work takes milliseconds; the old look-back took seconds.
+    expect(performance.now() - start).toBeLessThan(1000);
   });
 });
 
@@ -971,7 +1011,7 @@ describe("sensitive-area keywords inside longer file names", () => {
     ],
     ["src/middleware/auth.middleware.ts", "auth-file-touched", "auth"],
     ["src/components/SignIn.tsx", "auth-file-touched", "signin"],
-    ["src/hooks/useLogIn.ts", "auth-file-touched", "login"],
+    ["src/components/LoginForm.tsx", "auth-file-touched", "login"],
     ["app/views/password_resets/new.html.erb", "auth-file-touched", "password"],
     ["src/settings/TwoFactor/MFASetup.tsx", "auth-file-touched", "mfa"],
     ["app/models/provider/stripe.rb", "billing-file-touched", "stripe"],
@@ -1021,6 +1061,12 @@ describe("sensitive-area keywords inside longer file names", () => {
     "src/securities/list.ts",
     "src/crypto-prices/chart.ts",
     "src/components/PasswordlessTip.tsx",
+    // only specific word pairs are joined
+    "src/utils/appendLogInFile.ts",
+    "scripts/log_in_background.sh",
+    "src/lib/getOpenId.ts",
+    // paddle is a common word, not only a payment provider
+    "src/game/paddle.ts",
   ])("does not report %s as a sensitive area", (path) => {
     expect(areaFindings(file(path))).toEqual([]);
   });

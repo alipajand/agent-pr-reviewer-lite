@@ -141,29 +141,49 @@ function pathWords(text: string): string[] {
   );
 }
 
+const IS_WORD_CHAR = /[A-Za-z0-9]/;
+// Look-back limits keep `precedingWords` constant-time per keyword, so a long
+// path with many keywords stays linear. Past a limit nothing is skipped.
+const MAX_LOOKBACK_WORD = 40;
+const MAX_LOOKBACK_SEPARATORS = 3;
+
 /**
- * The word right before `index`: the last word earlier in the same path
- * segment, or else the last word of the previous segment.
- * `privacy-policy.md` gives privacy; `meal/plans/x.ts` gives meal.
+ * Up to `count` words right before `end`, nearest first, from the same path
+ * segment only: `acceptable-use-policy.md` gives use, acceptable. Returns
+ * fewer words at the start of a segment, and none when a run of letters or
+ * separators is longer than the look-back limits.
  */
-function precedingWord(path: string, index: number): string | undefined {
-  const before = path.slice(0, index);
-  const segmentStart = before.lastIndexOf("/") + 1;
-  const inSegment = pathWords(before.slice(segmentStart));
-  if (inSegment.length > 0) return inSegment[inSegment.length - 1];
-  if (segmentStart === 0) return undefined;
-  const previous = before.slice(0, segmentStart - 1);
-  const words = pathWords(previous.slice(previous.lastIndexOf("/") + 1));
-  return words[words.length - 1];
+function precedingWords(path: string, end: number, count: number): string[] {
+  const words: string[] = [];
+  let i = end;
+  while (words.length < count) {
+    let separators = 0;
+    while (i > 0 && !IS_WORD_CHAR.test(path[i - 1])) {
+      if (path[i - 1] === "/" || path[i - 1] === "\\") return words;
+      if (++separators > MAX_LOOKBACK_SEPARATORS) return words;
+      i--;
+    }
+    if (i === 0) return words;
+    const runEnd = i;
+    while (i > 0 && IS_WORD_CHAR.test(path[i - 1])) {
+      if (runEnd - i >= MAX_LOOKBACK_WORD) return words;
+      i--;
+    }
+    const run = pathWords(path.slice(i, runEnd));
+    for (let w = run.length - 1; w >= 0 && words.length < count; w--) {
+      words.push(run[w]);
+    }
+  }
+  return words;
 }
 
 /**
- * Words that, right before a keyword, show it means something else: a
- * calendar or GraphQL subscription is not a paid one, meal plans are not
- * pricing plans, and a privacy policy is legal copy, not an access policy.
- * Each list is narrow on purpose: a false positive is cheaper than a missed
- * billing or security change, so a word is listed only when it never names
- * the sensitive meaning.
+ * Words that, right before a keyword in the same path segment, show it means
+ * something else: a calendar or GraphQL subscription is not a paid one, meal
+ * plans are not pricing plans, and a privacy policy is legal copy, not an
+ * access policy. A word is listed only when, joined to the keyword, it never
+ * names the sensitive meaning; when in doubt it is left out, because a false
+ * positive is cheaper than a missed billing or security change.
  */
 const UNRELATED_BEFORE_KEYWORD: Record<string, ReadonlySet<string>> = {
   subscription: new Set([
@@ -193,84 +213,61 @@ const UNRELATED_BEFORE_KEYWORD: Record<string, ReadonlySet<string>> = {
     "pension",
     "query",
     "registered",
-    "release",
     "retirement",
-    "savings",
     "sprint",
     "study",
     "terraform",
-    "test",
     "training",
     "travel",
     "trip",
     "workout",
   ]),
   policy: new Set([
-    "cache",
     "cancellation",
-    "confirmation",
-    "cookie",
-    "cookies",
-    "deprecation",
-    "editorial",
-    "error",
-    "event",
     "privacy",
     "refund",
-    "release",
-    "retry",
     "return",
     "returns",
     "shipping",
-    "support",
-    "usage",
-    "use",
-    "versioning",
   ]),
 };
 
-// `checkout` in git tooling: the post-checkout hook and actions/checkout
-// wrappers. The git-hooks and CI rules report those files on their own.
-const GIT_TOOLING_ROOTS = new Set([
-  ".github",
-  ".githooks",
-  ".git-hooks",
-  ".gitlab",
-  ".husky",
-]);
-
+/** True for a keyword that the word before it shows to be unrelated. */
 function isUnrelatedKeyword(path: string, index: number, text: string) {
   const keyword = text.toLowerCase();
   if (keyword === "checkout") {
-    const segmentStart = path.lastIndexOf("/", index) + 1;
-    const segmentEnd = path.indexOf("/", index);
-    const segment = path.slice(
-      segmentStart,
-      segmentEnd === -1 ? undefined : segmentEnd,
-    );
-    const root = path.split("/", 1)[0];
-    return segment === "post-checkout" || GIT_TOOLING_ROOTS.has(root);
+    // `actions/checkout` wrappers and the `post-checkout` hook. The CI and
+    // git-hooks rules report every such path on their own.
+    return matchesAny(path, CI_PATHS) || matchesAny(path, GIT_HOOK_PATHS);
   }
   const unrelated = UNRELATED_BEFORE_KEYWORD[keyword];
   if (!unrelated) return false;
-  const word = precedingWord(path, index);
-  return word !== undefined && unrelated.has(word);
+  const [word, before] = precedingWords(path, index, 2);
+  if (word === undefined) return false;
+  if (unrelated.has(word)) return true;
+  // `acceptable-use-policy`: `use` alone is too common (`use-policy.ts`).
+  return keyword === "policy" && word === "use" && before === "acceptable";
 }
 
 type KeywordHit = { pattern: RegExp; index: number; text: string };
 
 /**
- * Every place in `path` where one of `patterns` matches, leaving out
- * keywords that the words around them show to be unrelated.
+ * Every place in `path` where one of `patterns` matches. With
+ * `skipUnrelated`, keywords that the word before them shows to be unrelated
+ * are left out.
  */
-function keywordHits(path: string, patterns: RegExp[]): KeywordHit[] {
+function keywordHits(
+  path: string,
+  patterns: RegExp[],
+  skipUnrelated = true,
+): KeywordHit[] {
   const hits: KeywordHit[] = [];
   for (const pattern of patterns) {
     const flags = pattern.flags.includes("g")
       ? pattern.flags
       : `${pattern.flags}g`;
     for (const m of path.matchAll(new RegExp(pattern.source, flags))) {
-      if (!isUnrelatedKeyword(path, m.index, m[0])) {
+      if (!skipUnrelated || !isUnrelatedKeyword(path, m.index, m[0])) {
         hits.push({ pattern, index: m.index, text: m[0] });
       }
     }
@@ -280,51 +277,76 @@ function keywordHits(path: string, patterns: RegExp[]): KeywordHit[] {
 
 /**
  * Whole words (see `pathWords`) that name an area wherever they appear in a
- * path. Two adjacent words in a segment also count joined, so `sign-in`,
- * `LogIn`, `OAuth`, and `PayPal` match signin, login, oauth, and paypal.
+ * path. A few word pairs also count joined when both are in the same segment
+ * (see `JOINED_WORDS`), so `sign-in`, `OAuth`, and `PayPal` match.
  */
 type AreaKeywords = { words: ReadonlySet<string> };
+
+// The only adjacent words joined before lookup. Pairs such as log+in and
+// open+id are left out: `appendLogInFile.ts` and `getOpenId.ts` are not auth.
+const JOINED_WORDS = new Set([
+  "2fa",
+  "oauth",
+  "passkey",
+  "passkeys",
+  "paypal",
+  "signin",
+  "signout",
+  "signup",
+  "webauthn",
+]);
 
 function keywordInPath(path: string, keywords: AreaKeywords): string | null {
   for (const segment of path.split("/")) {
     const words = pathWords(segment);
     for (let i = 0; i < words.length; i++) {
-      const candidates =
-        i + 1 < words.length ? [words[i], words[i] + words[i + 1]] : [words[i]];
-      for (const word of candidates) {
-        if (keywords.words.has(word)) return word;
+      if (keywords.words.has(words[i])) return words[i];
+      if (i + 1 < words.length) {
+        const joined = words[i] + words[i + 1];
+        if (JOINED_WORDS.has(joined) && keywords.words.has(joined)) {
+          return joined;
+        }
       }
     }
   }
   return null;
 }
 
-type AreaMatch = {
-  hits: KeywordHit[];
-  keyword: string | null;
-};
+/**
+ * True when any sensitive-area rule matches `path` without skipping. A
+ * keyword is only skipped as unrelated in a path that has no other
+ * sensitive-area signal, so `billing/privacy-policy.ts` keeps its security
+ * finding and `payments/calendar-subscription.ts` its pricing finding.
+ */
+function hasAreaSignal(path: string): boolean {
+  return (
+    [AUTH_PATHS, BILLING_PATHS, SECURITY_PATHS, PRICING_COPY_PATHS].some(
+      (patterns) => keywordHits(path, patterns).length > 0,
+    ) ||
+    [AUTH_KEYWORDS, BILLING_KEYWORDS, SECURITY_KEYWORDS].some(
+      (keywords) => keywordInPath(path, keywords) !== null,
+    )
+  );
+}
 
 /**
  * Match for a sensitive area (auth, billing, security, pricing). Test files
  * for the area are still reported, one level lower: they exercise the area
- * rather than change it. `lowerFor`, when it returns a note, also reports the
- * file one level lower and adds the note to the explanation.
+ * rather than change it.
  */
 function sensitiveAreaMatch(
   file: ChangedFile,
   patterns: RegExp[],
   area: string,
   reason: string,
-  options: {
-    keywords?: AreaKeywords;
-    lowerFor?: (file: ChangedFile, match: AreaMatch) => string | null;
-  } = {},
+  keywords?: AreaKeywords,
 ): RuleMatchDetail | null {
-  const hits = keywordHits(file.path, patterns);
-  const keyword = options.keywords
-    ? keywordInPath(file.path, options.keywords)
-    : null;
-  if (hits.length === 0 && keyword === null) return null;
+  let hits = keywordHits(file.path, patterns);
+  const keyword = keywords ? keywordInPath(file.path, keywords) : null;
+  if (hits.length === 0 && keyword === null) {
+    hits = keywordHits(file.path, patterns, false);
+    if (hits.length === 0 || !hasAreaSignal(file.path)) return null;
+  }
   const explain =
     hits.length > 0
       ? `Matched built-in path pattern ${hits[0].pattern.toString()}`
@@ -336,72 +358,7 @@ function sensitiveAreaMatch(
       lowerSeverity: true,
     };
   }
-  const note = options.lowerFor?.(file, { hits, keyword });
-  if (note) {
-    return {
-      reason,
-      explain: `${explain}; ${note}, reported one level below the rule's severity`,
-      lowerSeverity: true,
-    };
-  }
   return { reason, explain };
-}
-
-// Folders of personal-finance and planning apps, where `payments` in a file
-// name is the app's own data (`forecast/card-payments-term.ts`), not code
-// that takes payments.
-const FINANCE_DOMAIN_FOLDERS = new Set([
-  "amortization",
-  "budget",
-  "budgeting",
-  "budgets",
-  "calculator",
-  "calculators",
-  "cashflow",
-  "debt",
-  "debts",
-  "forecast",
-  "forecasting",
-  "forecasts",
-  "loan",
-  "loans",
-  "mortgage",
-  "mortgages",
-  "planner",
-  "projection",
-  "projections",
-  "retirement",
-  "savings",
-  "simulation",
-  "simulations",
-  "simulator",
-]);
-
-/**
- * `payment` only in the file name of a file inside a finance-domain folder,
- * with no other billing pattern or keyword. Renames keep the full severity so a move
- * cannot lower a payment file's review.
- */
-function financeDomainPayment(
-  file: ChangedFile,
-  { hits, keyword }: AreaMatch,
-): string | null {
-  if (file.status === "renamed" || keyword !== null) return null;
-  const nameStart = file.path.lastIndexOf("/") + 1;
-  if (nameStart === 0) return null;
-  const onlyPaymentInName = hits.every(
-    (h) => h.text.toLowerCase() === "payment" && h.index >= nameStart,
-  );
-  if (!onlyPaymentInName) return null;
-  const folder = file.path
-    .slice(0, nameStart - 1)
-    .split("/")
-    .find((segment) =>
-      pathWords(segment).some((w) => FINANCE_DOMAIN_FOLDERS.has(w)),
-    );
-  return folder === undefined
-    ? null
-    : `'payment' appears only in the file name, inside the finance-domain folder '${folder}'`;
 }
 
 // ---------------------------------------------------------------------------
@@ -448,7 +405,6 @@ const AUTH_KEYWORDS: AreaKeywords = {
   words: new Set([
     "2fa",
     "auth",
-    "auth0",
     "authenticate",
     "authentication",
     "authenticator",
@@ -462,7 +418,6 @@ const AUTH_KEYWORDS: AreaKeywords = {
     "mfa",
     "nextauth",
     "oauth",
-    "oauth2",
     "oidc",
     "openid",
     "passkey",
@@ -504,7 +459,6 @@ const BILLING_KEYWORDS: AreaKeywords = {
     "chargebee",
     "lemonsqueezy",
     "mollie",
-    "paddle",
     "paypal",
     "razorpay",
     "recurly",
@@ -957,7 +911,7 @@ export const DEFAULT_RULES: Rule[] = [
         AUTH_PATHS,
         "authentication or session logic",
         `File '${file.path}' touches authentication or session logic`,
-        { keywords: AUTH_KEYWORDS },
+        AUTH_KEYWORDS,
       );
     },
   },
@@ -973,7 +927,7 @@ export const DEFAULT_RULES: Rule[] = [
         BILLING_PATHS,
         "billing or payment logic",
         `File '${file.path}' touches billing or payment logic`,
-        { keywords: BILLING_KEYWORDS, lowerFor: financeDomainPayment },
+        BILLING_KEYWORDS,
       );
     },
   },
@@ -989,7 +943,7 @@ export const DEFAULT_RULES: Rule[] = [
         SECURITY_PATHS,
         "security or access-control logic",
         `File '${file.path}' touches security or access-control logic`,
-        { keywords: SECURITY_KEYWORDS },
+        SECURITY_KEYWORDS,
       );
     },
   },
