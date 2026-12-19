@@ -9,6 +9,8 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-19
+
 ### Changed
 
 - `auth-file-touched`, `billing-file-touched`, and `security-file-touched` also match listed words in the path, so `oauth-client.service.ts`, `RemoteUserGuard.php` under `Authentication/`, `auth.middleware.ts`, `SignIn.tsx`, `stripe_event_handler_job.rb`, `app/models/provider/stripe.rb`, `PayPalButton.tsx`, `billings_controller.rb`, `EncryptCookies.php`, and `rbac-roles.ts` are now reported. A listed word must equal a whole word of the path, split at punctuation and camelCase (`StripedRow`, `author`, and `securities` do not match); only a few word pairs, such as sign+in and pay+pal, are joined. The existing path patterns are unchanged and still match inside longer words. Pull requests that touch these files now get findings they did not get before. `docs/SCORING.md` lists the words.
