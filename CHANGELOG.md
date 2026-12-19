@@ -9,6 +9,12 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-19
+
+### Changed
+
+- The npm package name is `@alipajand/agent-pr-reviewer-lite`; the `agent-pr-reviewer-lite` command is unchanged. `.github/workflows/publish.yml` publishes a GitHub release to npm with provenance, from the tarball it tested. CI also packs the package and installs it with npm and pnpm on Linux, macOS, and Windows.
+
 ### Added
 
 - `reviewChanges(options)` library function: the review the CLI runs (config from `configRef` or the working tree, presets, `extraRiskPaths`, `rules`, `ignore` that cannot hide the reviewer's config, `git diff base...head`, CODEOWNERS from the base) returned as `{ report, base, head, failOn, failed, config }`. It throws `ReviewError` with a `stage` (`config`, `options`, `rules`, `changes`) instead of exiting. `cwd` sets the repository it runs in, and `getChangedFiles`, `loadConfigFromRef`, and `loadCodeowners` take an optional `cwd` as well. The CLI now uses it.

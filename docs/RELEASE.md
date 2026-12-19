@@ -1,0 +1,59 @@
+# Releasing
+
+The npm package is `@alipajand/agent-pr-reviewer-lite`. Never publish the unscoped name.
+
+## Steps
+
+1. Open a release pull request that sets `version` in `package.json` and `VERSION` in
+   `src/version.ts`, and moves the `[Unreleased]` changelog entries under the new version. Merge it
+   after CI passes. CI packs the package and runs `scripts/smoke-pack.mjs` on Linux, macOS, and
+   Windows with Node 22 and 24.
+2. Tag the merge commit with the full version and push only that tag. Never move or re-create a
+   version tag.
+
+   ```bash
+   git tag -s v1.1.0 -m "agent-pr-reviewer-lite 1.1.0" <merge-commit>
+   git push origin v1.1.0
+   ```
+
+3. Publish a GitHub release for the tag, with the changelog section as its notes.
+   `.github/workflows/publish.yml` then checks that the tag is on `main`, runs every check, packs
+   and smoke-tests the package, and uploads the tarball. After the `npm` environment's approval,
+   the `publish` job, which runs no project code, checks the tarball's hash, publishes it with
+   provenance, and checks that the registry's integrity hash matches it.
+4. Check the published package from a clean directory:
+
+   ```bash
+   npx --yes @alipajand/agent-pr-reviewer-lite@1.1.0 --version
+   npm audit signatures
+   ```
+
+5. Update the install instructions in `README.md` (pinned commit SHA and versions) in a follow-up
+   pull request, only after step 4 passes.
+
+## One-time setup (repository owner)
+
+These are repository and npm settings, so they are not in this repository's files. Do them before
+the first release.
+
+1. **`npm` environment.** Under **Settings → Environments**, create `npm`. Under **Deployment
+   branches and tags**, choose "Selected branches and tags" and add the tag rule `v*`. Add yourself
+   as a required reviewer, so each publish waits for an approval. The `publish` job is the only job
+   that uses this environment and the only one that can get an OIDC token.
+2. **Tag ruleset.** Under **Settings → Rules → Rulesets**, add a tag ruleset for `v*` that
+   restricts creation, update, and deletion to the owner. The workflow also refuses a tag whose
+   commit is not on `main`.
+3. **First publish.** npm only allows trusted publishing for a package that already exists, so the
+   first version needs either:
+   - An `NPM_TOKEN` secret on the `npm` environment (a granular token that can publish
+     `@alipajand/agent-pr-reviewer-lite`). Publish the release, approve the deployment, then delete
+     the secret and revoke the token.
+   - Or a publish by the owner from a clean checkout of the tag: `pnpm install --frozen-lockfile`,
+     `pnpm build`, `node scripts/smoke-pack.mjs`, then `npm publish --access public`.
+4. **Trusted publishing.** On npmjs.com, open the package's **Settings → Trusted publishing**,
+   choose GitHub Actions, and enter owner `alipajand`, repository `agent-pr-reviewer-lite`, workflow
+   `publish.yml`, and environment `npm`. Then, under **Publishing access**, choose "Require
+   two-factor authentication and disallow tokens". Later releases need no token.
+
+To retry a failed publish after fixing access, run the workflow by hand on the tag:
+`gh workflow run publish.yml --ref v1.1.0`.
