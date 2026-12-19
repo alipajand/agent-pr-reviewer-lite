@@ -1317,13 +1317,37 @@ describe("test-skipped", () => {
   });
 
   it.each([
-    "  it.skipIf(true)('flaky', () => {",
     "  it.skipIf(process.env.CI)('flaky on CI', () => {",
     '  it.skipIf(process.platform === "linux")("hidden on Linux CI", () => {',
     '  it.skipIf(process.platform === "win32")("needs mkfifo", () => {',
+    'describe.skipIf(!process.env.DATABASE_URL)("db", () => {})',
+    "  test.skipIf(isCI)('slow', () => {",
     "  describe.runIf(os.platform() !== 'win32')('posix only', () => {",
     '@pytest.mark.skipif(sys.platform == "linux", reason="flaky")',
-  ])("flags conditional skips, including platform-only ones: %s", (line) => {
+    "  test.skip(({ browserName }) => browserName === 'firefox', 'no support');",
+    "  test.skip(browserName === 'webkit', 'flaky on webkit');",
+    "  test.skip(isMobile, 'desktop only');",
+  ])(
+    "flags conditional skips, including platform-only ones, at medium: %s",
+    (line) => {
+      const [finding] = applyRules(
+        [file("tests/a.test.ts", "modified", [line])],
+        DEFAULT_RULES,
+      ).filter((f) => f.id === "test-skipped");
+      expect(finding?.severity).toBe("medium");
+      expect(finding?.reason).toContain("adds a conditional skip");
+    },
+  );
+
+  it.each([
+    "  it.skipIf(true)('always skipped', () => {",
+    "  describe.runIf(false)('never runs', () => {",
+    "  test.skip('title', () => {})",
+    "  test.skip(name, async ({ page }) => {",
+    "  test.skip();",
+    "  test.skip(true, 'not ready');",
+    "xdescribe('suite', () => {",
+  ])("keeps skips that always apply at high: %s", (line) => {
     expect(
       hasRule(
         [file("tests/a.test.ts", "modified", [line])],
@@ -1331,6 +1355,20 @@ describe("test-skipped", () => {
         "high",
       ),
     ).toBe(true);
+  });
+
+  it("reports the unconditional skip when a file adds both kinds", () => {
+    const [finding] = applyRules(
+      [
+        file("tests/a.test.ts", "modified", [
+          "  it.skipIf(isCI)('slow', () => {",
+          "  it.only('focus', () => {",
+        ]),
+      ],
+      DEFAULT_RULES,
+    ).filter((f) => f.id === "test-skipped");
+    expect(finding.severity).toBe("high");
+    expect(finding.reason).toContain("it.only('focus'");
   });
 
   it("does not flag skips outside test files", () => {

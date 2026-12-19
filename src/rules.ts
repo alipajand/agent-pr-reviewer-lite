@@ -424,6 +424,48 @@ const TEST_SKIP_PATTERNS = [
   /^\s*#\[ignore\]/,
 ];
 
+// Skips that depend on a condition: the test still runs wherever the
+// condition allows it, so they are reported one level lower than skips that
+// always apply and `.only`.
+const SKIP_IF_CALL =
+  /^\s*(?:it|test|describe|context|suite|bench)\.(skipIf|runIf)\s*\((.*)$/;
+const PYTEST_SKIP_IF = /^\s*@pytest\.mark\.skipif\s*\((.*)$/;
+const PLAYWRIGHT_SKIP = /^\s*test\.skip\s*\((.*)$/;
+const ARROW_FUNCTION = /^(?:async\s+)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>/;
+const CALLBACK_ARGUMENT =
+  /,\s*(?:async\b|function\b|\([^)]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)/;
+
+/** The first argument when it is a bare `true`/`false` literal, else null. */
+function literalBoolean(args: string): boolean | null {
+  const m = /^\s*(true|false|True|False)\s*(?:[,)]|$)/.exec(args);
+  return m ? m[1].toLowerCase() === "true" : null;
+}
+
+/**
+ * True for an added line that skips tests only under a condition:
+ * `it.skipIf(cond)`, `describe.runIf(cond)`, `@pytest.mark.skipif(cond)`, and
+ * Playwright's `test.skip(cond, "reason")` or `test.skip(({ browserName }) =>
+ * ..., "reason")`. `skipIf(true)`, `runIf(false)`, `test.skip()`,
+ * `test.skip(true)`, and `test.skip("title", fn)` always skip.
+ */
+function isConditionalSkip(line: string): boolean {
+  const skipIf = SKIP_IF_CALL.exec(line);
+  if (skipIf) {
+    const literal = literalBoolean(skipIf[2]);
+    return literal === null || literal === (skipIf[1] === "runIf");
+  }
+  const pytest = PYTEST_SKIP_IF.exec(line);
+  if (pytest) return literalBoolean(pytest[1]) !== true;
+  const playwright = PLAYWRIGHT_SKIP.exec(line);
+  if (!playwright) return false;
+  const args = playwright[1].trimStart();
+  if (args === "" || args.startsWith(")") || /^["'`]/.test(args)) return false;
+  if (literalBoolean(args) === true) return false;
+  if (ARROW_FUNCTION.test(args)) return true;
+  // `test.skip(title, () => {...})` declares a skipped test with a computed title.
+  return !CALLBACK_ARGUMENT.test(args);
+}
+
 // Suppressions in source files. Comment-based ones need the comment marker,
 // so documentation or code that merely mentions them does not match.
 const SUPPRESSION_PATTERNS = [
@@ -838,14 +880,25 @@ export const DEFAULT_RULES: Rule[] = [
     requiredReview: "skipped tests",
     match(file) {
       if (!file.addedLines || !matchesAny(file.path, TEST_PATHS)) return null;
-      // Conditional skips are reported even when the condition is only the
-      // platform: skipIf(process.platform === "linux") never runs on Linux CI.
-      const line = firstMatchingLine(file.addedLines, TEST_SKIP_PATTERNS);
-      if (!line) return null;
+      const lines = file.addedLines.filter((line) =>
+        TEST_SKIP_PATTERNS.some((p) => p.test(line)),
+      );
+      if (lines.length === 0) return null;
+      const always = lines.find((line) => !isConditionalSkip(line));
+      if (always) {
+        return {
+          reason: `Test file '${file.path}' adds a skipped or focused test: ${excerpt(always)}`,
+          explain:
+            "Matched an added line against built-in test skip/focus patterns",
+        };
+      }
+      // Conditional skips are still reported, even when the condition is only
+      // the platform: skipIf(process.platform === "linux") never runs on Linux CI.
       return {
-        reason: `Test file '${file.path}' adds a skipped or focused test: ${excerpt(line)}`,
+        reason: `Test file '${file.path}' adds a conditional skip: ${excerpt(lines[0])}`,
         explain:
-          "Matched an added line against built-in test skip/focus patterns",
+          "Matched an added line against built-in conditional skip patterns; reported one level below an unconditional skip",
+        lowerSeverity: true,
       };
     },
   },

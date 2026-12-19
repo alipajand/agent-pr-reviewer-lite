@@ -48,11 +48,11 @@
 
 ## Risk levels
 
-| Level    | Value | Typical triggers                                                                                                   |
-| -------- | ----- | ------------------------------------------------------------------------------------------------------------------ |
-| `low`    | 0     | Tests for pricing or marketing copy                                                                                |
-| `medium` | 1     | Env files, lockfiles, generated files, public routes, pricing copy, new deps, tests for auth, billing, or security |
-| `high`   | 2     | Auth, billing, security, migrations, deleted tests                                                                 |
+| Level    | Value | Typical triggers                                                                                                                           |
+| -------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `low`    | 0     | Tests for pricing or marketing copy                                                                                                        |
+| `medium` | 1     | Env files, lockfiles, generated files, public routes, pricing copy, new deps, tests for auth, billing, or security, conditional test skips |
+| `high`   | 2     | Auth, billing, security, migrations, deleted tests                                                                                         |
 
 ## Exit codes
 
