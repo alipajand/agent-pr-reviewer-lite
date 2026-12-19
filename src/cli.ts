@@ -2,26 +2,17 @@
 import { Command } from "commander";
 import { pathToFileURL } from "node:url";
 import { realpathSync } from "node:fs";
-import { isAbsolute, relative, resolve, sep } from "node:path";
-import { loadConfig, loadConfigFromRef, isIgnored } from "./config.js";
-import { getChangedFiles, getChangedFilesFromInput } from "./git.js";
+import { getChangedFilesFromInput } from "./git.js";
 import { tryPostGitHubComment } from "./github.js";
-import { buildReport, shouldFail } from "./risk.js";
-import {
-  BUILTIN_PRESET_NAMES,
-  DEFAULT_RULES,
-  REVIEWER_CONFIG_PATH,
-  applyRuleSettings,
-  buildExtraRules,
-  buildPresetRules,
-} from "./rules.js";
+import { BUILTIN_PRESET_NAMES } from "./rules.js";
+import { ReviewError, reviewChanges } from "./review.js";
+import type { ReviewResult } from "./review.js";
 import { renderText } from "./reporters/text.js";
 import { renderJson } from "./reporters/json.js";
 import { renderMarkdown } from "./reporters/markdown.js";
 import { renderSarif } from "./reporters/sarif.js";
 import { renderJunit } from "./reporters/junit.js";
 import { renderGithub } from "./reporters/github.js";
-import { loadCodeowners, ownersFor } from "./codeowners.js";
 import { VERSION } from "./version.js";
 import type {
   ChangedFile,
@@ -53,7 +44,7 @@ function assertOutputFormat(value: string): OutputFormat {
         `  Allowed values: ${VALID_FORMATS.join(", ")}\n` +
         `  Example: --format markdown`,
     );
-    process.exit(1);
+    process.exit(2);
   }
   return value as OutputFormat;
 }
@@ -65,7 +56,7 @@ function assertRiskLevel(value: string): RiskLevel {
         `  Allowed values: ${VALID_RISK_LEVELS.join(", ")}\n` +
         `  Example: --fail-on high`,
     );
-    process.exit(1);
+    process.exit(2);
   }
   return value as RiskLevel;
 }
@@ -80,49 +71,9 @@ function assertPresets(values: string[]): PresetName[] {
         `  Allowed values: ${BUILTIN_PRESET_NAMES.join(", ")}\n` +
         `  Example: --preset nextjs-saas --preset stripe`,
     );
-    process.exit(1);
+    process.exit(2);
   }
   return [...new Set(values)] as PresetName[];
-}
-
-/**
- * Repo-relative, forward-slash form of a custom `--config` path, or null when
- * it lives outside the working directory and so cannot appear in the diff.
- */
-function customConfigDiffPath(configPath: string | undefined): string | null {
-  if (!configPath) return null;
-  const rel = relative(process.cwd(), resolve(configPath));
-  if (
-    rel === "" ||
-    rel.startsWith(`..${sep}`) ||
-    rel === ".." ||
-    isAbsolute(rel)
-  ) {
-    return null;
-  }
-  return rel.split(sep).join("/");
-}
-
-/**
- * Ignore patterns come from the repository under review, so they must not be
- * able to hide a change to the reviewer's own config, and a rename is hidden
- * only when both its old and new paths are ignored.
- */
-function filterIgnored(
-  files: ChangedFile[],
-  patterns: string[],
-  protectedPaths: string[],
-): ChangedFile[] {
-  if (patterns.length === 0) return files;
-  const isProtected = (p: string) =>
-    REVIEWER_CONFIG_PATH.test(p) || protectedPaths.includes(p);
-  return files.filter((f) => {
-    const paths = [f.path, f.previousPath].filter(
-      (p): p is string => p !== undefined,
-    );
-    if (paths.some(isProtected)) return true;
-    return !paths.every((p) => isIgnored(p, patterns));
-  });
 }
 
 export async function run(argv: string[] = process.argv): Promise<void> {
@@ -137,6 +88,11 @@ export async function run(argv: string[] = process.argv): Promise<void> {
         "and optional config-file rules. No LLM. No external API. Works offline.",
     )
     .version(VERSION)
+    // Usage errors (unknown option, missing value) are tool errors: exit 2,
+    // never 1, which means the risk threshold was met.
+    .exitOverride((err) => {
+      process.exit(err.exitCode === 0 ? 0 : 2);
+    })
     .option(
       "--config <path>",
       "Path to config JSON file. When omitted, the tool looks for\n" +
@@ -223,124 +179,68 @@ Examples:
   agent-pr-reviewer-lite --config path/to/my.config.json --base main`,
     )
     .action(async (opts) => {
-      let config = null;
-      try {
-        config = opts.configRef
-          ? loadConfigFromRef(
-              opts.configRef as string,
-              opts.config as string | undefined,
-            )
-          : loadConfig(opts.config as string | undefined);
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        const path = opts.config
-          ? `"${opts.config as string}"`
-          : "agent-pr-reviewer-lite.config.json";
-        console.error(
-          `Error: Failed to load config file ${path}.\n` +
-            `  ${msg}\n` +
-            `  Make sure the file contains valid JSON.`,
-        );
-        process.exit(2);
-      }
+      const format = assertOutputFormat(opts.format as string);
+      const failOnFlag =
+        opts.failOn === undefined
+          ? undefined
+          : assertRiskLevel(opts.failOn as string);
+      const presetFlags = assertPresets((opts.preset as string[]) ?? []);
 
-      const options: CliOptions = {
-        base: (opts.base as string | undefined) ?? config?.base ?? "main",
-        head: opts.head as string,
-        format: assertOutputFormat(opts.format as string),
-        failOn: assertRiskLevel(
-          (opts.failOn as string | undefined) ?? config?.failOn ?? "high",
-        ),
-        changedFiles: opts.changedFiles as string | undefined,
-        explain: Boolean(opts.explain),
-        presets: assertPresets([
-          ...((config?.presets ?? []) as string[]),
-          ...((opts.preset as string[]) ?? []),
-        ]),
-      };
-
-      const ignorePatterns = config?.ignore ?? [];
-      const presetRules = (options.presets ?? []).length
-        ? buildPresetRules(options.presets ?? [])
-        : [];
-      const extraRules = config?.extraRiskPaths
-        ? buildExtraRules(config.extraRiskPaths)
-        : [];
-      const configDiffPath = customConfigDiffPath(
-        opts.config as string | undefined,
-      );
-      const configRules = configDiffPath
-        ? buildExtraRules([
-            {
-              id: "reviewer-config-changed",
-              label: "PR risk reviewer config changed",
-              severity: "high",
-              patterns: [configDiffPath],
-              requiredReview: "risk review policy",
-            },
-          ])
-        : [];
-      let rules;
-      try {
-        rules = applyRuleSettings(
-          [...DEFAULT_RULES, ...configRules, ...presetRules, ...extraRules],
-          config?.rules,
-        );
-      } catch (err) {
-        console.error(
-          `Error: ${err instanceof Error ? err.message : String(err)}`,
-        );
-        process.exit(2);
-      }
-
-      let allFiles;
-      try {
-        allFiles = options.changedFiles
-          ? getChangedFilesFromInput(options.changedFiles)
-          : getChangedFiles(options.base, options.head);
-      } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        if (options.changedFiles) {
+      let changedFiles: ChangedFile[] | undefined;
+      if (opts.changedFiles) {
+        try {
+          changedFiles = getChangedFilesFromInput(opts.changedFiles as string);
+        } catch (err) {
           console.error(
             `Error: failed to read changed files input.\n` +
-              `  ${message}\n` +
-              `  Make sure "${options.changedFiles}" exists and contains newline-delimited paths or git --name-status lines.`,
+              `  ${err instanceof Error ? err.message : String(err)}\n` +
+              `  Make sure "${opts.changedFiles as string}" exists and contains newline-delimited paths or git --name-status lines.`,
           );
-        } else {
+          process.exit(2);
+        }
+      }
+
+      let review: ReviewResult;
+      try {
+        review = reviewChanges({
+          base: opts.base as string | undefined,
+          head: opts.head as string,
+          configRef: opts.configRef as string | undefined,
+          configPath: opts.config as string | undefined,
+          failOn: failOnFlag,
+          presets: presetFlags,
+          changedFiles,
+        });
+      } catch (err) {
+        if (!(err instanceof ReviewError)) throw err;
+        if (err.stage === "config") {
+          const path = opts.config
+            ? `"${opts.config as string}"`
+            : "agent-pr-reviewer-lite.config.json";
+          console.error(
+            `Error: Failed to load config file ${path}.\n` +
+              `  ${err.message}\n` +
+              `  Make sure the file contains valid JSON.`,
+          );
+        } else if (err.stage === "changes") {
           console.error(
             `Error: git command failed.\n` +
-              `  ${message}\n` +
-              `  Make sure "${options.base}" and "${options.head}" are valid git refs,\n` +
-              `  and that you have fetched the base branch (git fetch origin ${options.base}).`,
+              `  ${err.message}\n` +
+              `  Make sure "${err.base}" and "${err.head}" are valid git refs,\n` +
+              `  and that you have fetched the base branch (git fetch origin ${err.base}).`,
           );
+        } else {
+          console.error(`Error: ${err.message}`);
         }
         process.exit(2);
       }
 
-      const files = filterIgnored(
-        allFiles,
-        ignorePatterns,
-        configDiffPath ? [configDiffPath] : [],
-      );
-
-      const report = buildReport(options.base, options.head, files, rules);
-
-      // GitHub enforces the base branch's CODEOWNERS, so read it from there.
-      const codeowners = loadCodeowners(
-        options.changedFiles ? undefined : options.base,
-      );
-      if (codeowners.length > 0) {
-        report.findings = report.findings.map((f) => {
-          const owners = ownersFor(codeowners, f.file);
-          return owners.length > 0 ? { ...f, owners } : f;
-        });
-      }
-      const failed = shouldFail(report.overallRisk, options.failOn);
-
+      const { report, failed } = review;
+      const options = { format, failOn: review.failOn };
       const renderOpts: RenderOptions = {
-        failOn: options.failOn,
+        failOn: review.failOn,
         result: failed ? "failed" : "passed",
-        explain: options.explain,
+        explain: Boolean(opts.explain),
       };
 
       if (options.format === "json") {

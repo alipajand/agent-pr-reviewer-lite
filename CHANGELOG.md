@@ -9,7 +9,27 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `reviewChanges(options)` library function: the review the CLI runs (config from `configRef` or the working tree, presets, `extraRiskPaths`, `rules`, `ignore` that cannot hide the reviewer's config, `git diff base...head`, CODEOWNERS from the base) returned as `{ report, base, head, failOn, failed, config }`. It throws `ReviewError` with a `stage` (`config`, `options`, `rules`, `changes`) instead of exiting. `cwd` sets the repository it runs in, and `getChangedFiles`, `loadConfigFromRef`, and `loadCodeowners` take an optional `cwd` as well. The CLI now uses it.
+
+### Security
+
+- A pull request could hide added lines from the content rules (`test-skipped`, `lint-suppression-added`, `agent-auto-run-added`, and the risky-key reasons of `agent-permissions-changed`):
+  - An added line `++ b/other.txt` was read as a new file header, so the lines after it were attributed to another file. `+++` is now a header only before a file's first hunk.
+  - A file name with a space (`src/my file.test.ts`) ends git's header with a tab, so its added lines were never matched to the file.
+  - `* -diff` in `.gitattributes` made git print "Binary files differ" with no lines. The diff now passes `--text`.
+  - Only the first 5,000 added lines of each file were inspected. The cap is removed; the whole diff is still limited to 64 MiB.
+  - A diff over 64 MiB silently skipped every content rule. The review now fails with a git error (exit 2).
+- `AGENT-PR-REVIEWER-LITE.CONFIG.JSON` and other case variants count as the reviewer config, so on macOS and Windows runners a pull request cannot add one that `ignore`s everything without `reviewer-config-changed` firing. A custom `--config` path is also compared case-insensitively.
+- When the base ref's CODEOWNERS cannot be read, no owners are reported. Before, the working tree's copy, which is the pull request's, was used, so a pull request could name its own owners (for example with a base CODEOWNERS over the old 512 KiB read limit). The limit is now GitHub's 3 MB.
+- `--config-ref` with an explicit `--config` that does not exist at that ref is a config error (exit 2), as it is without `--config-ref`. Before, the defaults were used silently.
+- A `rules` setting no longer reads `Object.prototype`, so an `extraRiskPaths` id such as `constructor` cannot be given a function as its severity and drop out of the overall risk.
+
 ### Fixed
+
+- `dependency-added` reports a dependency added to an existing `dependencies` block. The diff has no context lines, so the rule only saw new entries when the section header itself was added. Changed `package.json` files are now parsed at the merge base and at head, and the rule falls back to the added lines when a file cannot be read or parsed (for example with `--changed-files`).
+- Usage errors exit with code 2, as documented, instead of 1, which means the risk threshold was met: an invalid `--format`, `--fail-on`, or `--preset`, an unknown option, or a missing option value. Invalid flags are now reported before the config is read.
 
 - `pricing-copy-changed` no longer matches the word `plan`, so files such as `src/plan.mjs`, `plan/action.yml`, and `test/plan.test.mjs` are not reported as pricing copy. `plans` still matches when it is a whole word in the path (`app/plans/page.tsx`, `Plans.tsx`, `user_plans.ts`).
 - Install docs work on npm 12, which refuses git packages unless `--allow-git=all` is passed. The README and GitHub Actions guide run the CLI with `npx --yes --allow-git=all --package=github:alipajand/agent-pr-reviewer-lite#<sha>`, pin the release commit SHA, explain why `npm install -g` from git fails on npm 11, and add the `allowBuilds` entry pnpm 11 and later need to build it.

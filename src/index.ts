@@ -40,6 +40,12 @@ export {
 } from "./rules.js";
 export type { Rule } from "./rules.js";
 export { buildReport, shouldFail } from "./risk.js";
+export { reviewChanges, ReviewError } from "./review.js";
+export type {
+  ReviewOptions,
+  ReviewResult,
+  ReviewErrorStage,
+} from "./review.js";
 export { renderText } from "./reporters/text.js";
 export { renderJson } from "./reporters/json.js";
 export { renderMarkdown } from "./reporters/markdown.js";

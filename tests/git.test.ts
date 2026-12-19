@@ -442,6 +442,7 @@ describe("parseAddedLines", () => {
 
   it("reads quoted header paths", () => {
     const diff = [
+      'diff --git "a/sup\\303\\274.sql" "b/sup\\303\\274.sql"',
       '+++ "b/sup\\303\\274.sql"',
       "@@ -0,0 +1 @@",
       "+drop table x;",

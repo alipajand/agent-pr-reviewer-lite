@@ -6,6 +6,12 @@ export type ChangedFile = {
   status: ChangeStatus;
   /** Added lines from the diff (lines starting with +, stripped of the leading +). */
   addedLines?: string[];
+  /**
+   * For a package.json: dependency names declared at head and not at the merge
+   * base, from parsing both versions. Set by `getChangedFiles`; when absent,
+   * `dependency-added` falls back to reading `addedLines`.
+   */
+  addedDependencies?: string[];
 };
 
 export type RiskLevel = "low" | "medium" | "high";
