@@ -10,7 +10,7 @@ This directory contains a ready-to-use, strict configuration of `agent-pr-review
 
 ```bash
 # in the LedgerGuard repository root, pinned to a release
-pnpm add -D github:alipajand/agent-pr-reviewer-lite#a4d8ce8d21c2368dd6b828061966efedaea05c73
+pnpm add -D github:alipajand/agent-pr-reviewer-lite#6835a0bb80fb9ac8bcdb48f1718122afbf375fca
 ```
 
 pnpm 11 and later skip the build of a package installed from git, so also add the `allowBuilds` entry shown in the [main README](../../README.md#quick-start) to `pnpm-workspace.yaml`.
@@ -25,7 +25,7 @@ The tool auto-discovers `agent-pr-reviewer-lite.config.json` in the working dire
 
 ### 3. Add the package script
 
-Add this to `package.json`. `package.json.snippet` in this directory has the full snippet, including the devDependency: it installs the CLI from GitHub at the `v1.1.0` release commit, because the name is not published on npm.
+Add this to `package.json`. `package.json.snippet` in this directory has the full snippet, including the devDependency: it installs the CLI from GitHub at the `v1.1.1` release commit, because the name is not published on npm.
 
 ```json
 {
