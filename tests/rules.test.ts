@@ -957,6 +957,96 @@ describe("sensitive-area keywords that mean something else", () => {
   });
 });
 
+describe("sensitive-area keywords inside longer file names", () => {
+  it.each([
+    [
+      "apps/api/src/app/endpoints/oauth/oauth-client.service.ts",
+      "auth-file-touched",
+      "oauth",
+    ],
+    [
+      "app/Support/Authentication/RemoteUserGuard.php",
+      "auth-file-touched",
+      "authentication",
+    ],
+    ["src/middleware/auth.middleware.ts", "auth-file-touched", "auth"],
+    ["src/components/SignIn.tsx", "auth-file-touched", "signin"],
+    ["src/hooks/useLogIn.ts", "auth-file-touched", "login"],
+    ["app/views/password_resets/new.html.erb", "auth-file-touched", "password"],
+    ["src/settings/TwoFactor/MFASetup.tsx", "auth-file-touched", "mfa"],
+    ["app/models/provider/stripe.rb", "billing-file-touched", "stripe"],
+    ["app/jobs/stripe_event_handler_job.rb", "billing-file-touched", "stripe"],
+    ["src/components/PayPalButton.tsx", "billing-file-touched", "paypal"],
+    [
+      "app/controllers/settings/billings_controller.rb",
+      "billing-file-touched",
+      "billings",
+    ],
+    [
+      "app/services/webhooks/coupons/created_service.rb",
+      "billing-file-touched",
+      "coupons",
+    ],
+    ["src/orders/issueRefund.ts", "billing-file-touched", "refund"],
+    [
+      "saleor/graphql/account/mutations/permission_group/create.py",
+      "security-file-touched",
+      "permission",
+    ],
+    [
+      "app/Http/Middleware/EncryptCookies.php",
+      "security-file-touched",
+      "encrypt",
+    ],
+    [
+      "packages/desktop-electron/security.ts",
+      "security-file-touched",
+      "security",
+    ],
+    ["src/admin/rbac-roles.ts", "security-file-touched", "rbac"],
+  ])("reports %s (%s, keyword %s)", (path, ruleId, keyword) => {
+    const f = applyRules([file(path)], DEFAULT_RULES).find(
+      (x) => x.id === ruleId,
+    );
+    expect(f?.severity).toBe("high");
+    expect(f?.explain).toBe(`Matched built-in keyword '${keyword}'`);
+  });
+
+  it.each([
+    "src/author/profile.ts",
+    "docs/authority.md",
+    "src/blog/index.ts",
+    "src/catalog/inventory.ts",
+    "src/components/StripedRow.tsx",
+    "src/securities/list.ts",
+    "src/crypto-prices/chart.ts",
+    "src/components/PasswordlessTip.tsx",
+  ])("does not report %s as a sensitive area", (path) => {
+    expect(areaFindings(file(path))).toEqual([]);
+  });
+
+  it("reports a provider keyword in a finance-domain folder at full severity", () => {
+    expect(areaFindings(file("src/budget/StripePaymentForm.tsx"))).toEqual([
+      "billing-file-touched:high",
+    ]);
+  });
+
+  it("lowers a keyword match in a test file like a pattern match", () => {
+    expect(areaFindings(file("tests/unit/oauth-client.test.ts"))).toEqual([
+      "auth-file-touched:medium",
+    ]);
+  });
+
+  it("checks keywords on the previous path of a rename", () => {
+    const moved: ChangedFile = {
+      path: "src/lib/helpers.ts",
+      previousPath: "src/lib/oauth-helpers.ts",
+      status: "renamed",
+    };
+    expect(areaFindings(moved)).toEqual(["auth-file-touched:high"]);
+  });
+});
+
 describe("sensitive paths keep their severity", () => {
   // Real paths from bench/paths.json and close variants of the issue #70
   // examples. Each list is what the rules reported before keyword context
@@ -1062,7 +1152,8 @@ describe("sensitive paths keep their severity", () => {
       ["auth-file-touched:high"],
     ],
   ])("%s", (path, expected) => {
-    expect(areaFindings(file(path))).toEqual(expected);
+    // Other rules may add findings; none listed here may go or drop a level.
+    expect(areaFindings(file(path))).toEqual(expect.arrayContaining(expected));
   });
 });
 

@@ -279,6 +279,32 @@ function keywordHits(path: string, patterns: RegExp[]): KeywordHit[] {
 }
 
 /**
+ * Whole words (see `pathWords`) that name an area wherever they appear in a
+ * path. Two adjacent words in a segment also count joined, so `sign-in`,
+ * `LogIn`, `OAuth`, and `PayPal` match signin, login, oauth, and paypal.
+ */
+type AreaKeywords = { words: ReadonlySet<string> };
+
+function keywordInPath(path: string, keywords: AreaKeywords): string | null {
+  for (const segment of path.split("/")) {
+    const words = pathWords(segment);
+    for (let i = 0; i < words.length; i++) {
+      const candidates =
+        i + 1 < words.length ? [words[i], words[i] + words[i + 1]] : [words[i]];
+      for (const word of candidates) {
+        if (keywords.words.has(word)) return word;
+      }
+    }
+  }
+  return null;
+}
+
+type AreaMatch = {
+  hits: KeywordHit[];
+  keyword: string | null;
+};
+
+/**
  * Match for a sensitive area (auth, billing, security, pricing). Test files
  * for the area are still reported, one level lower: they exercise the area
  * rather than change it. `lowerFor`, when it returns a note, also reports the
@@ -289,11 +315,20 @@ function sensitiveAreaMatch(
   patterns: RegExp[],
   area: string,
   reason: string,
-  lowerFor?: (file: ChangedFile, hits: KeywordHit[]) => string | null,
+  options: {
+    keywords?: AreaKeywords;
+    lowerFor?: (file: ChangedFile, match: AreaMatch) => string | null;
+  } = {},
 ): RuleMatchDetail | null {
   const hits = keywordHits(file.path, patterns);
-  if (hits.length === 0) return null;
-  const explain = `Matched built-in path pattern ${hits[0].pattern.toString()}`;
+  const keyword = options.keywords
+    ? keywordInPath(file.path, options.keywords)
+    : null;
+  if (hits.length === 0 && keyword === null) return null;
+  const explain =
+    hits.length > 0
+      ? `Matched built-in path pattern ${hits[0].pattern.toString()}`
+      : `Matched built-in keyword '${keyword}'`;
   if (isTestFile(file)) {
     return {
       reason: `Test file '${file.path}' is a test for ${area}`,
@@ -301,7 +336,7 @@ function sensitiveAreaMatch(
       lowerSeverity: true,
     };
   }
-  const note = lowerFor?.(file, hits);
+  const note = options.lowerFor?.(file, { hits, keyword });
   if (note) {
     return {
       reason,
@@ -344,14 +379,14 @@ const FINANCE_DOMAIN_FOLDERS = new Set([
 
 /**
  * `payment` only in the file name of a file inside a finance-domain folder,
- * with no other billing keyword. Renames keep the full severity so a move
+ * with no other billing pattern or keyword. Renames keep the full severity so a move
  * cannot lower a payment file's review.
  */
 function financeDomainPayment(
   file: ChangedFile,
-  hits: KeywordHit[],
+  { hits, keyword }: AreaMatch,
 ): string | null {
-  if (file.status === "renamed") return null;
+  if (file.status === "renamed" || keyword !== null) return null;
   const nameStart = file.path.lastIndexOf("/") + 1;
   if (nameStart === 0) return null;
   const onlyPaymentInName = hits.every(
@@ -404,6 +439,102 @@ const SECURITY_PATHS = [
   /\bcsrf\b/i,
   /\bcors\b/i,
 ];
+
+// Whole words for each area, matched with `keywordInPath`. The patterns above
+// cover folder and file names such as `/auth/` and `stripe.ts`; these catch
+// the same areas named inside longer file names (`oauth-client.service.ts`,
+// `stripe_event_handler_job.rb`, `PermissionSeeder.php`).
+const AUTH_KEYWORDS: AreaKeywords = {
+  words: new Set([
+    "2fa",
+    "auth",
+    "auth0",
+    "authenticate",
+    "authentication",
+    "authenticator",
+    "authenticators",
+    "authn",
+    "credential",
+    "credentials",
+    "login",
+    "logins",
+    "logout",
+    "mfa",
+    "nextauth",
+    "oauth",
+    "oauth2",
+    "oidc",
+    "openid",
+    "passkey",
+    "passkeys",
+    "passwd",
+    "password",
+    "passwords",
+    "saml",
+    "signin",
+    "signout",
+    "signup",
+    "sso",
+    "totp",
+    "webauthn",
+  ]),
+};
+
+const BILLING_KEYWORDS: AreaKeywords = {
+  words: new Set([
+    "billable",
+    "billing",
+    "billings",
+    "chargeback",
+    "chargebacks",
+    "coupon",
+    "coupons",
+    "invoice",
+    "invoices",
+    "invoicing",
+    "payout",
+    "payouts",
+    "refund",
+    "refunds",
+    // Payment providers. Exact words only: `StripedRow.tsx` is a table row.
+    "adyen",
+    "braintree",
+    "btcpay",
+    "btcpayserver",
+    "chargebee",
+    "lemonsqueezy",
+    "mollie",
+    "paddle",
+    "paypal",
+    "razorpay",
+    "recurly",
+    "stripe",
+    "stripepayment",
+  ]),
+};
+
+const SECURITY_KEYWORDS: AreaKeywords = {
+  words: new Set([
+    "acl",
+    "acls",
+    "authorization",
+    "authz",
+    "cors",
+    "csp",
+    "csrf",
+    "decrypt",
+    "decrypted",
+    "decryption",
+    "encrypt",
+    "encrypted",
+    "encryption",
+    "permission",
+    "permissions",
+    "rbac",
+    "security",
+    "xsrf",
+  ]),
+};
 
 const MIGRATION_PATHS = [
   /^supabase\/migrations\//,
@@ -826,6 +957,7 @@ export const DEFAULT_RULES: Rule[] = [
         AUTH_PATHS,
         "authentication or session logic",
         `File '${file.path}' touches authentication or session logic`,
+        { keywords: AUTH_KEYWORDS },
       );
     },
   },
@@ -841,7 +973,7 @@ export const DEFAULT_RULES: Rule[] = [
         BILLING_PATHS,
         "billing or payment logic",
         `File '${file.path}' touches billing or payment logic`,
-        financeDomainPayment,
+        { keywords: BILLING_KEYWORDS, lowerFor: financeDomainPayment },
       );
     },
   },
@@ -857,6 +989,7 @@ export const DEFAULT_RULES: Rule[] = [
         SECURITY_PATHS,
         "security or access-control logic",
         `File '${file.path}' touches security or access-control logic`,
+        { keywords: SECURITY_KEYWORDS },
       );
     },
   },

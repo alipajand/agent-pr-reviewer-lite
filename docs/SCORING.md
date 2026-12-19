@@ -92,6 +92,18 @@ export function shouldFail(overallRisk: RiskLevel, failOn: RiskLevel): boolean {
 
 Test files for auth, billing, security, or pricing (paths matching `*.test.*`, `*.spec.*`, `__tests__/`, `tests/`, or `test/`) are reported by those rules one level lower: high → medium, medium → low. The level is relative to the severity set in `rules`.
 
+## Keywords inside file names
+
+Besides their path patterns (`/auth/`, `auth.ts`, `/billing/`, `stripe.ts`, `permissions`, and so on), three rules match whole words anywhere in the path. Words are split at punctuation and camelCase, and two adjacent words in a segment also count joined, so `sign-in`, `LogIn`, `OAuth`, and `PayPal` match. The finding's `explain` names the word, for example `Matched built-in keyword 'oauth'`.
+
+| Rule                    | Words                                                                                                                                                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auth-file-touched`     | auth, auth0, authn, authenticate, authentication, authenticator(s), credential(s), login(s), logout, mfa, 2fa, totp, nextauth, oauth, oauth2, oidc, openid, passkey(s), password(s), passwd, saml, signin, signout, signup, sso, webauthn               |
+| `billing-file-touched`  | billing, billings, billable, invoice(s), invoicing, refund(s), payout(s), chargeback(s), coupon(s), and the providers adyen, braintree, btcpay, btcpayserver, chargebee, lemonsqueezy, mollie, paddle, paypal, razorpay, recurly, stripe, stripepayment |
+| `security-file-touched` | security, permission(s), rbac, acl(s), authz, authorization, cors, csp, csrf, xsrf, encrypt, encrypted, encryption, decrypt, decrypted, decryption                                                                                                      |
+
+Whole words do not match inside longer ones: `author`, `StripedRow`, and `securities` are not reported. `session` is still matched only as a file named `session.ts` or `session.tsx`, because a workout or chat session is as common as a sign-in session.
+
 ## Keywords that mean something else
 
 The auth, billing, security, and pricing rules match keywords in the file path. A few keywords are skipped when the word right before them (earlier in the same path segment, or the last word of the previous segment) shows they name something else:
