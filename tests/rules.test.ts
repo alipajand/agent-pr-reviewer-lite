@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   applyRules,
+  applyRuleSettings,
   BUILTIN_PRESETS,
   DEFAULT_RULES,
   buildPresetRules,
@@ -254,6 +255,91 @@ describe("security-file-touched", () => {
     const findings = applyRules([file("src/security/index.ts")], DEFAULT_RULES);
     const f = findings.find((x) => x.id === "security-file-touched");
     expect(f?.requiredReview).toBe("security/access-control");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Sensitive-area rules on test files
+// ---------------------------------------------------------------------------
+
+describe("sensitive-area rules on test files", () => {
+  function findingFor(f: ChangedFile, ruleId: string, rules = DEFAULT_RULES) {
+    return applyRules([f], rules).find((x) => x.id === ruleId);
+  }
+
+  it.each([
+    [
+      "tests/unit/security/headers.test.ts",
+      "security-file-touched",
+      "security",
+    ],
+    ["tests/forecast/card-payments.test.ts", "billing-file-touched", "billing"],
+    ["src/auth/__tests__/login.ts", "auth-file-touched", "authentication"],
+  ])("reports test file %s one level lower (%s)", (path, ruleId, area) => {
+    const f = findingFor(file(path, "added"), ruleId);
+    expect(f?.severity).toBe("medium");
+    expect(f?.reason).toContain(`'${path}' is a test for ${area}`);
+  });
+
+  it("lowers pricing-copy-changed from medium to low for a test file", () => {
+    const f = findingFor(
+      file("app/pricing/page.test.tsx"),
+      "pricing-copy-changed",
+    );
+    expect(f?.severity).toBe("low");
+    expect(f?.reason).toContain("is a test for pricing or marketing copy");
+  });
+
+  it("keeps the rule's severity for non-test files in the same area", () => {
+    expect(
+      findingFor(file("src/security/headers.ts"), "security-file-touched")
+        ?.severity,
+    ).toBe("high");
+  });
+
+  it("keeps the severity when a sensitive file is moved into a test path", () => {
+    const moved: ChangedFile = {
+      path: "tests/auth/login.test.ts",
+      previousPath: "src/auth/login.ts",
+      status: "renamed",
+    };
+    expect(findingFor(moved, "auth-file-touched")?.severity).toBe("high");
+  });
+
+  it.each([
+    ["tests/auth/login.test.ts", "auth-file-touched", "high"],
+    ["tests/billing/invoice.test.ts", "billing-file-touched", "high"],
+    ["tests/security/headers.test.ts", "security-file-touched", "high"],
+    ["tests/pricing/table.test.ts", "pricing-copy-changed", "medium"],
+  ])(
+    "keeps the severity when test file %s is moved out of the test suite (%s)",
+    (previousPath, ruleId, severity) => {
+      const moved: ChangedFile = {
+        path: "src/moved.ts",
+        previousPath,
+        status: "renamed",
+      };
+      expect(findingFor(moved, ruleId)?.severity).toBe(severity);
+    },
+  );
+
+  it("lowers a test renamed within the test suite", () => {
+    const moved: ChangedFile = {
+      path: "tests/auth/session-login.test.ts",
+      previousPath: "tests/auth/login.test.ts",
+      status: "renamed",
+    };
+    expect(findingFor(moved, "auth-file-touched")?.severity).toBe("medium");
+  });
+
+  it("lowers relative to a configured severity", () => {
+    const rules = applyRuleSettings(DEFAULT_RULES, {
+      "auth-file-touched": "medium",
+    });
+    expect(
+      findingFor(file("tests/auth/login.test.ts"), "auth-file-touched", rules)
+        ?.severity,
+    ).toBe("low");
   });
 });
 
@@ -577,6 +663,17 @@ describe("generated-file-edited", () => {
     const f = findings.find((x) => x.id === "generated-file-edited");
     expect(f?.requiredReview).toBe("generated file");
   });
+
+  it("does not assume the file was edited by hand", () => {
+    const path = "src/graphql/generated/types.ts";
+    const f = applyRules([file(path)], DEFAULT_RULES).find(
+      (x) => x.id === "generated-file-edited",
+    );
+    expect(f?.severity).toBe("medium");
+    expect(f?.reason).toBe(
+      `Generated file '${path}' changed — check that it was regenerated, not edited by hand`,
+    );
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -650,6 +747,19 @@ describe("public-route-changed", () => {
     const findings = applyRules([file("app/home/page.tsx")], DEFAULT_RULES);
     const f = findings.find((x) => x.id === "public-route-changed");
     expect(f?.requiredReview).toBe("public route");
+  });
+
+  it("does not claim a route behind sign-in is public", () => {
+    const path = "src/app/(app)/dashboard/page.tsx";
+    const f = applyRules([file(path, "added")], DEFAULT_RULES).find(
+      (x) => x.id === "public-route-changed",
+    );
+    expect(f?.severity).toBe("medium");
+    expect(f?.label).toBe("Page route changed");
+    expect(f?.reason).toBe(
+      `Page route file '${path}' was added — check who can reach it`,
+    );
+    expect(`${f?.label} ${f?.reason}`).not.toMatch(/public/i);
   });
 });
 
@@ -1257,13 +1367,37 @@ describe("test-skipped", () => {
   });
 
   it.each([
-    "  it.skipIf(true)('flaky', () => {",
     "  it.skipIf(process.env.CI)('flaky on CI', () => {",
     '  it.skipIf(process.platform === "linux")("hidden on Linux CI", () => {',
     '  it.skipIf(process.platform === "win32")("needs mkfifo", () => {',
+    'describe.skipIf(!process.env.DATABASE_URL)("db", () => {})',
+    "  test.skipIf(isCI)('slow', () => {",
     "  describe.runIf(os.platform() !== 'win32')('posix only', () => {",
     '@pytest.mark.skipif(sys.platform == "linux", reason="flaky")',
-  ])("flags conditional skips, including platform-only ones: %s", (line) => {
+    "  test.skip(({ browserName }) => browserName === 'firefox', 'no support');",
+    "  test.skip(browserName === 'webkit', 'flaky on webkit');",
+    "  test.skip(isMobile, 'desktop only');",
+  ])(
+    "flags conditional skips, including platform-only ones, at medium: %s",
+    (line) => {
+      const [finding] = applyRules(
+        [file("tests/a.test.ts", "modified", [line])],
+        DEFAULT_RULES,
+      ).filter((f) => f.id === "test-skipped");
+      expect(finding?.severity).toBe("medium");
+      expect(finding?.reason).toContain("adds a conditional skip");
+    },
+  );
+
+  it.each([
+    "  it.skipIf(true)('always skipped', () => {",
+    "  describe.runIf(false)('never runs', () => {",
+    "  test.skip('title', () => {})",
+    "  test.skip(name, async ({ page }) => {",
+    "  test.skip();",
+    "  test.skip(true, 'not ready');",
+    "xdescribe('suite', () => {",
+  ])("keeps skips that always apply at high: %s", (line) => {
     expect(
       hasRule(
         [file("tests/a.test.ts", "modified", [line])],
@@ -1271,6 +1405,65 @@ describe("test-skipped", () => {
         "high",
       ),
     ).toBe(true);
+  });
+
+  it("ignores commas and keywords inside a quoted skip reason", () => {
+    expect(
+      hasRule(
+        [
+          file("tests/a.spec.ts", "modified", [
+            "  test.skip(isMobile, 'unsupported, async feature');",
+          ]),
+        ],
+        "test-skipped",
+        "medium",
+      ),
+    ).toBe(true);
+  });
+
+  it.each([
+    [["  it.skipIf(", "    true,", "  )('always', () => {"]],
+    [["  describe.runIf(", "    false,", "  )('never', () => {"]],
+    [["@pytest.mark.skipif(", "    True,", '    reason="always",', ")"]],
+  ])(
+    "keeps a skip high when its condition is not on the matched line: %j",
+    (lines) => {
+      expect(
+        hasRule(
+          [file("tests/a.test.ts", "modified", lines)],
+          "test-skipped",
+          "high",
+        ),
+      ).toBe(true);
+    },
+  );
+
+  it.each([
+    "  test.skip(title, runCase);",
+    "  test.skip(name, body)",
+    "  test.skip(cases[0].name, cases[0].run);",
+  ])("keeps test.skip(title, body) with a referenced body high: %s", (line) => {
+    expect(
+      hasRule(
+        [file("tests/a.test.ts", "modified", [line])],
+        "test-skipped",
+        "high",
+      ),
+    ).toBe(true);
+  });
+
+  it("reports the unconditional skip when a file adds both kinds", () => {
+    const [finding] = applyRules(
+      [
+        file("tests/a.test.ts", "modified", [
+          "  it.skipIf(isCI)('slow', () => {",
+          "  it.only('focus', () => {",
+        ]),
+      ],
+      DEFAULT_RULES,
+    ).filter((f) => f.id === "test-skipped");
+    expect(finding.severity).toBe("high");
+    expect(finding.reason).toContain("it.only('focus'");
   });
 
   it("does not flag skips outside test files", () => {

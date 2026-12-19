@@ -12,6 +12,8 @@ import type {
 export type RuleMatchDetail = {
   reason: string;
   explain?: string;
+  /** Report one level below the rule's severity (high → medium, medium → low). */
+  lowerSeverity?: boolean;
 };
 
 export type RuleMatch = string | RuleMatchDetail | RiskFinding;
@@ -36,16 +38,23 @@ function firstMatchingPattern(path: string, patterns: RegExp[]): RegExp | null {
   return patterns.find((p) => p.test(path)) ?? null;
 }
 
+const ONE_LEVEL_LOWER: Record<RiskLevel, RiskLevel> = {
+  high: "medium",
+  medium: "low",
+  low: "low",
+};
+
 function finding(
   rule: Rule,
   file: ChangedFile,
   reason: string,
   explain?: string,
+  severity: RiskLevel = rule.severity,
 ): RiskFinding {
   return {
     id: rule.id,
     label: rule.label,
-    severity: rule.severity,
+    severity,
     file: file.path,
     reason,
     ...(explain !== undefined && { explain }),
@@ -64,7 +73,10 @@ function normalizeMatch(
   if ("id" in match) {
     return match;
   }
-  return finding(rule, file, match.reason, match.explain);
+  const severity = match.lowerSeverity
+    ? ONE_LEVEL_LOWER[rule.severity]
+    : rule.severity;
+  return finding(rule, file, match.reason, match.explain, severity);
 }
 
 /**
@@ -95,6 +107,51 @@ function pathRule(spec: {
       };
     },
   };
+}
+
+/**
+ * The change a rename's previous-path view (see `ruleViews`) was made from.
+ * That view carries the old path as its `path`, so rules that need the real
+ * destination look it up here.
+ */
+const RENAME_SOURCE_VIEWS = new WeakMap<ChangedFile, ChangedFile>();
+
+/**
+ * True when the change stays in the test suite: its destination is a test
+ * path and, for a rename, so is its source. Moving `src/auth/login.ts` into
+ * `tests/`, or `tests/auth/login.test.ts` out to `src/`, is not a test change.
+ */
+function isTestFile(view: ChangedFile): boolean {
+  const file = RENAME_SOURCE_VIEWS.get(view) ?? view;
+  return (
+    matchesAny(file.path, TEST_PATHS) &&
+    (file.previousPath === undefined ||
+      matchesAny(file.previousPath, TEST_PATHS))
+  );
+}
+
+/**
+ * Match for a sensitive area (auth, billing, security, pricing). Test files
+ * for the area are still reported, one level lower: they exercise the area
+ * rather than change it.
+ */
+function sensitiveAreaMatch(
+  file: ChangedFile,
+  patterns: RegExp[],
+  area: string,
+  reason: string,
+): RuleMatchDetail | null {
+  const matched = firstMatchingPattern(file.path, patterns);
+  if (!matched) return null;
+  const explain = `Matched built-in path pattern ${matched.toString()}`;
+  if (isTestFile(file)) {
+    return {
+      reason: `Test file '${file.path}' is a test for ${area}`,
+      explain: `${explain}; test file, reported one level below the rule's severity`,
+      lowerSeverity: true,
+    };
+  }
+  return { reason, explain };
 }
 
 // ---------------------------------------------------------------------------
@@ -376,6 +433,89 @@ const TEST_SKIP_PATTERNS = [
   /^\s*#\[ignore\]/,
 ];
 
+// Skips that depend on a condition: the test still runs wherever the
+// condition allows it, so they are reported one level lower than skips that
+// always apply and `.only`.
+const SKIP_IF_CALL =
+  /^\s*(?:it|test|describe|context|suite|bench)\.(?:skipIf|runIf)\s*\((.*)$/;
+const PYTEST_SKIP_IF = /^\s*@pytest\.mark\.skipif\s*\((.*)$/;
+const PLAYWRIGHT_SKIP = /^\s*test\.skip\s*\((.*)$/;
+const QUOTED = /^["'`]/;
+const BOOLEAN_LITERAL = /^(?:true|false|True|False)$/;
+
+/**
+ * Split the text after a call's opening parenthesis into its top-level
+ * arguments. Commas inside quotes or brackets do not split. `closed` is false
+ * when the call does not end on this line, so its arguments are incomplete.
+ */
+function callArguments(text: string): { args: string[]; closed: boolean } {
+  const args: string[] = [];
+  let depth = 0;
+  let quote = "";
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === "\\") i++;
+      else if (ch === quote) quote = "";
+    } else if (ch === '"' || ch === "'" || ch === "`") {
+      quote = ch;
+    } else if (ch === "(" || ch === "[" || ch === "{") {
+      depth++;
+    } else if (ch === "]" || ch === "}") {
+      depth--;
+    } else if (ch === ")") {
+      if (depth === 0) {
+        args.push(text.slice(start, i).trim());
+        // `f()` has no arguments, not one empty one.
+        const none = args.length === 1 && args[0] === "";
+        return { args: none ? [] : args, closed: true };
+      }
+      depth--;
+    } else if (ch === "," && depth === 0) {
+      args.push(text.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  args.push(text.slice(start).trim());
+  return { args, closed: false };
+}
+
+/**
+ * A visible, non-literal condition: the first argument is complete on this
+ * line (followed by a top-level comma or the closing parenthesis) and is not
+ * `true` or `false`.
+ */
+function hasVisibleCondition(text: string): boolean {
+  const { args, closed } = callArguments(text);
+  const [first] = args;
+  const complete = closed || args.length > 1;
+  return complete && !!first && !BOOLEAN_LITERAL.test(first);
+}
+
+/**
+ * True for an added line that skips tests only under a condition visible on
+ * that line: `it.skipIf(cond)`, `describe.runIf(cond)`,
+ * `@pytest.mark.skipif(cond, ...)`, and Playwright's `test.skip(cond)`,
+ * `test.skip(cond, "reason")`, or `test.skip(({ browserName }) => ...,
+ * "reason")`. Anything else stays an unconditional skip: a literal condition,
+ * a condition on a later line, `test.skip()`, and `test.skip(title, body)`.
+ */
+function isConditionalSkip(line: string): boolean {
+  const skipIf = SKIP_IF_CALL.exec(line) ?? PYTEST_SKIP_IF.exec(line);
+  if (skipIf) return hasVisibleCondition(skipIf[1]);
+  const playwright = PLAYWRIGHT_SKIP.exec(line);
+  if (!playwright) return false;
+  // Only the Playwright form is lowered: the whole call is on this line, the
+  // first argument is a condition, and a second argument, if any, is a
+  // quoted description rather than a test body.
+  const { args, closed } = callArguments(playwright[1]);
+  if (!closed || args.length === 0 || args.length > 2) return false;
+  const [condition, description] = args;
+  if (QUOTED.test(condition) || BOOLEAN_LITERAL.test(condition)) return false;
+  return description === undefined || QUOTED.test(description);
+}
+
 // Suppressions in source files. Comment-based ones need the comment marker,
 // so documentation or code that merely mentions them does not match.
 const SUPPRESSION_PATTERNS = [
@@ -466,14 +606,12 @@ export const DEFAULT_RULES: Rule[] = [
     severity: "high",
     requiredReview: "auth/session",
     match(file) {
-      const matched = firstMatchingPattern(file.path, AUTH_PATHS);
-      if (matched) {
-        return {
-          reason: `File '${file.path}' touches authentication or session logic`,
-          explain: `Matched built-in path pattern ${matched.toString()}`,
-        };
-      }
-      return null;
+      return sensitiveAreaMatch(
+        file,
+        AUTH_PATHS,
+        "authentication or session logic",
+        `File '${file.path}' touches authentication or session logic`,
+      );
     },
   },
 
@@ -483,14 +621,12 @@ export const DEFAULT_RULES: Rule[] = [
     severity: "high",
     requiredReview: "billing/payments",
     match(file) {
-      const matched = firstMatchingPattern(file.path, BILLING_PATHS);
-      if (matched) {
-        return {
-          reason: `File '${file.path}' touches billing or payment logic`,
-          explain: `Matched built-in path pattern ${matched.toString()}`,
-        };
-      }
-      return null;
+      return sensitiveAreaMatch(
+        file,
+        BILLING_PATHS,
+        "billing or payment logic",
+        `File '${file.path}' touches billing or payment logic`,
+      );
     },
   },
 
@@ -500,14 +636,12 @@ export const DEFAULT_RULES: Rule[] = [
     severity: "high",
     requiredReview: "security/access-control",
     match(file) {
-      const matched = firstMatchingPattern(file.path, SECURITY_PATHS);
-      if (matched) {
-        return {
-          reason: `File '${file.path}' touches security or access-control logic`,
-          explain: `Matched built-in path pattern ${matched.toString()}`,
-        };
-      }
-      return null;
+      return sensitiveAreaMatch(
+        file,
+        SECURITY_PATHS,
+        "security or access-control logic",
+        `File '${file.path}' touches security or access-control logic`,
+      );
     },
   },
 
@@ -747,7 +881,8 @@ export const DEFAULT_RULES: Rule[] = [
       const matched = firstMatchingPattern(file.path, GENERATED_PATHS);
       if (matched) {
         return {
-          reason: `Generated file '${file.path}' was manually ${file.status} — regenerate instead of editing by hand`,
+          // A regenerated file looks the same in a diff as a hand-edited one.
+          reason: `Generated file '${file.path}' changed — check that it was regenerated, not edited by hand`,
           explain: `Matched built-in path pattern ${matched.toString()}`,
         };
       }
@@ -757,14 +892,16 @@ export const DEFAULT_RULES: Rule[] = [
 
   {
     id: "public-route-changed",
-    label: "Public route changed",
+    label: "Page route changed",
     severity: "medium",
     requiredReview: "public route",
     match(file) {
       const matched = firstMatchingPattern(file.path, PUBLIC_ROUTE_PATHS);
       if (matched) {
         return {
-          reason: `Public route file '${file.path}' was ${file.status}`,
+          // The path says nothing about who can reach the route (route
+          // groups such as `(app)/` are often behind sign-in), so do not call it public.
+          reason: `Page route file '${file.path}' was ${file.status} — check who can reach it`,
           explain: `Matched built-in path pattern ${matched.toString()}`,
         };
       }
@@ -778,14 +915,12 @@ export const DEFAULT_RULES: Rule[] = [
     severity: "medium",
     requiredReview: "pricing/public copy",
     match(file) {
-      const matched = firstMatchingPattern(file.path, PRICING_COPY_PATHS);
-      if (matched) {
-        return {
-          reason: `Pricing or marketing file '${file.path}' was ${file.status}`,
-          explain: `Matched built-in path pattern ${matched.toString()}`,
-        };
-      }
-      return null;
+      return sensitiveAreaMatch(
+        file,
+        PRICING_COPY_PATHS,
+        "pricing or marketing copy",
+        `Pricing or marketing file '${file.path}' was ${file.status}`,
+      );
     },
   },
 
@@ -798,14 +933,25 @@ export const DEFAULT_RULES: Rule[] = [
     requiredReview: "skipped tests",
     match(file) {
       if (!file.addedLines || !matchesAny(file.path, TEST_PATHS)) return null;
-      // Conditional skips are reported even when the condition is only the
-      // platform: skipIf(process.platform === "linux") never runs on Linux CI.
-      const line = firstMatchingLine(file.addedLines, TEST_SKIP_PATTERNS);
-      if (!line) return null;
+      const lines = file.addedLines.filter((line) =>
+        TEST_SKIP_PATTERNS.some((p) => p.test(line)),
+      );
+      if (lines.length === 0) return null;
+      const always = lines.find((line) => !isConditionalSkip(line));
+      if (always) {
+        return {
+          reason: `Test file '${file.path}' adds a skipped or focused test: ${excerpt(always)}`,
+          explain:
+            "Matched an added line against built-in test skip/focus patterns",
+        };
+      }
+      // Conditional skips are still reported, even when the condition is only
+      // the platform: skipIf(process.platform === "linux") never runs on Linux CI.
       return {
-        reason: `Test file '${file.path}' adds a skipped or focused test: ${excerpt(line)}`,
+        reason: `Test file '${file.path}' adds a conditional skip: ${excerpt(lines[0])}`,
         explain:
-          "Matched an added line against built-in test skip/focus patterns",
+          "Matched an added line against built-in conditional skip patterns; reported one level below an unconditional skip",
+        lowerSeverity: true,
       };
     },
   },
@@ -878,7 +1024,9 @@ function ruleViews(file: ChangedFile): ChangedFile[] {
   ) {
     return [file];
   }
-  return [file, { ...file, path: file.previousPath }];
+  const previousView = { ...file, path: file.previousPath };
+  RENAME_SOURCE_VIEWS.set(previousView, file);
+  return [file, previousView];
 }
 
 export function applyRules(
