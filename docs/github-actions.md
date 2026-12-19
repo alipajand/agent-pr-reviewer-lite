@@ -40,7 +40,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           npx --yes --allow-git=all \
-            --package=github:alipajand/agent-pr-reviewer-lite#71965e4dec2bd54075e0620a8b3be0622fba4666 \
+            --package=github:alipajand/agent-pr-reviewer-lite#a4d8ce8d21c2368dd6b828061966efedaea05c73 \
             -- agent-pr-reviewer-lite \
             --base "origin/${BASE_REF}" \
             --head HEAD \
@@ -53,9 +53,9 @@ jobs:
 
 Pass `github.base_ref` through an environment variable rather than interpolating `${{ }}` into the script, and always pass `--base`: the config file comes from the pull request's own checkout.
 
-`npx` runs the CLI from GitHub, pinned to the `v1.0.0` commit, without adding it to your dependencies. `--allow-git=all` is required on npm 12, which refuses git packages by default (`EALLOWGIT`), and Node 24 brings npm 11: npm 10 on Node 22 cannot run a git package with `npx`. See the [README](../README.md#quick-start) for why `npm install -g` from git fails on npm 11.
+`npx` runs the CLI from GitHub, pinned to the `v1.1.0` commit, without adding it to your dependencies. `--allow-git=all` is required on npm 12, which refuses git packages by default (`EALLOWGIT`), and Node 24 brings npm 11: npm 10 on Node 22 cannot run a git package with `npx`. See the [README](../README.md#quick-start) for why `npm install -g` from git fails on npm 11.
 
-The examples below call `pnpm agent-pr-reviewer-lite`, for projects that add the CLI as a dev dependency (`pnpm add -D github:alipajand/agent-pr-reviewer-lite#71965e4dec2bd54075e0620a8b3be0622fba4666`, plus the `allowBuilds` entry from the README). Without the dev dependency, use the `npx` command above in its place.
+The examples below call `pnpm agent-pr-reviewer-lite`, for projects that add the CLI as a dev dependency (`pnpm add -D github:alipajand/agent-pr-reviewer-lite#a4d8ce8d21c2368dd6b828061966efedaea05c73`, plus the `allowBuilds` entry from the README). Without the dev dependency, use the `npx` command above in its place.
 
 ## PR comment mode
 
