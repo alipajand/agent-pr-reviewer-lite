@@ -9,6 +9,10 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Sensitive-area keywords that name something else in their context are no longer reported (#70): a calendar, GraphQL, or push `subscription` (`features/calendar-subscription/`, `graphqlSubscriptions.ts`), domain `plans` (`registered-plans/`, `meal_plans.py`, `query-plans.mdx`), a legal or settings `policy` (`privacy-policy.md`, `confirmation-policy.ts`), and git's `checkout` (`.husky/post-checkout`, `.github/actions/cache-checkout/`, which the git-hooks and CI rules still report). Only the word right before the keyword decides, from a short fixed list, and any other keyword in the path still matches. `billing-file-touched` reports `payment` in a file name inside a finance-domain folder such as `forecast/` or `budget/` one level lower (`src/forecast/card-payments-term.ts`: medium); a `payments/` folder, other folders, and renames keep high. `docs/SCORING.md` lists the words and shows how to `ignore` the paths the rules cannot tell apart.
+
 ## [1.1.1] - 2026-12-19
 
 ### Fixed

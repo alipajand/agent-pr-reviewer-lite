@@ -92,6 +92,35 @@ export function shouldFail(overallRisk: RiskLevel, failOn: RiskLevel): boolean {
 
 Test files for auth, billing, security, or pricing (paths matching `*.test.*`, `*.spec.*`, `__tests__/`, `tests/`, or `test/`) are reported by those rules one level lower: high → medium, medium → low. The level is relative to the severity set in `rules`.
 
+## Keywords that mean something else
+
+The auth, billing, security, and pricing rules match keywords in the file path. A few keywords are skipped when the word right before them (earlier in the same path segment, or the last word of the previous segment) shows they name something else:
+
+| Keyword        | Skipped after                                                                                                                                                                                 | Example skipped                                                     |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `subscription` | calendar, feed, graphql, mailing, newsletter, notification(s), pubsub, push, realtime, rss, topic, websocket                                                                                  | `features/calendar-subscription/`, `graphqlSubscriptions.ts`        |
+| `plans`        | day, diet, execution, exercise, lesson, meal, migration, nutrition, pension, query, registered, release, retirement, savings, sprint, study, terraform, test, training, travel, trip, workout | `registered-plans/`, `meal_plans.py`, `query-plans.mdx`             |
+| `policy`       | cache, cancellation, confirmation, cookie(s), deprecation, editorial, error, event, privacy, refund, release, retry, return(s), shipping, support, usage, use, versioning                     | `privacy-policy.md`, `confirmation-policy.ts`                       |
+| `checkout`     | the `post-checkout` git hook, and any path under `.github/`, `.githooks/`, `.git-hooks/`, `.gitlab/`, or `.husky/` (the CI and git-hooks rules report those files)                            | `.husky/post-checkout`, `.github/actions/cache-checkout/action.yml` |
+
+Only that occurrence is skipped: any other keyword in the path still matches, so `src/billing/calendar-subscription.ts` is still high.
+
+`billing-file-touched` reports a file one level lower (high → medium) when `payment` appears only in its file name, no other billing keyword matches, and one of its folders is a finance-domain folder: forecast, budget, budgeting, loan, mortgage, debt, amortization, calculator, cashflow, planner, projection, retirement, savings, or simulation (singular and plural). In a personal-finance app, `src/forecast/card-payments-term.ts` is the app's own data, not code that takes payments. A `payments/` folder, a payment file outside those folders, and a rename keep the full severity.
+
+The lists are narrow on purpose. A path alone cannot tell a GraphQL `useSubscription.ts` from a billing one, a budgeting app's `subscriptions/` (bills the user tracks) from a SaaS subscription, or a `security/` folder of traded securities from security code, so those are still reported. When a repository's own vocabulary causes false positives, ignore the paths in `agent-pr-reviewer-lite.config.json`, as narrowly as possible:
+
+```json
+{
+  "ignore": ["src/forecast/**", "app/models/security/**"]
+}
+```
+
+`ignore` hides a path from every rule, so prefer a folder that holds only domain code. To keep a finding but stop it failing CI, change the rule's severity instead, for example `"rules": { "billing-file-touched": "medium" }`; that applies to the whole repository. With `--config-ref`, the ignore list comes from the base branch, so a pull request cannot add its own.
+
+### Measuring accuracy
+
+`bench/paths.json` holds real file paths from public repositories, each pinned to a commit and labeled by hand (`sensitive-auth`, `sensitive-billing`, `sensitive-security`, `pricing-copy`, `not-sensitive`, or `uncertain`). `pnpm test` runs `tests/bench-paths.test.ts`, which applies the built-in rules to those paths offline and prints precision and recall per rule (set `BENCH_VERBOSE=1` to list each miss). The numbers are printed, not asserted. Paths labeled `uncertain` are left out. The rules overlap on purpose, so a finding counts as correct when the security rule flags an auth file (and the reverse), when the billing rule flags pricing copy, or when the pricing rule flags billing code; recall is measured on each rule's own label.
+
 ## Custom rule scoring
 
 Custom rules added via `extraRiskPaths` use whatever severity you configure (`low`, `medium`, or `high`). They are treated identically to built-in rules when computing the overall risk.

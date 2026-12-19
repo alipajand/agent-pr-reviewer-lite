@@ -131,19 +131,169 @@ function isTestFile(view: ChangedFile): boolean {
 }
 
 /**
+ * Lowercase words of a path fragment, split at punctuation and camelCase:
+ * `card-payments-term.ts` gives card, payments, term, ts; `useSubscription`
+ * gives use, subscription; `MFABackup` gives mfa, backup.
+ */
+function pathWords(text: string): string[] {
+  return (text.match(/[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+/g) ?? []).map((w) =>
+    w.toLowerCase(),
+  );
+}
+
+/**
+ * The word right before `index`: the last word earlier in the same path
+ * segment, or else the last word of the previous segment.
+ * `privacy-policy.md` gives privacy; `meal/plans/x.ts` gives meal.
+ */
+function precedingWord(path: string, index: number): string | undefined {
+  const before = path.slice(0, index);
+  const segmentStart = before.lastIndexOf("/") + 1;
+  const inSegment = pathWords(before.slice(segmentStart));
+  if (inSegment.length > 0) return inSegment[inSegment.length - 1];
+  if (segmentStart === 0) return undefined;
+  const previous = before.slice(0, segmentStart - 1);
+  const words = pathWords(previous.slice(previous.lastIndexOf("/") + 1));
+  return words[words.length - 1];
+}
+
+/**
+ * Words that, right before a keyword, show it means something else: a
+ * calendar or GraphQL subscription is not a paid one, meal plans are not
+ * pricing plans, and a privacy policy is legal copy, not an access policy.
+ * Each list is narrow on purpose: a false positive is cheaper than a missed
+ * billing or security change, so a word is listed only when it never names
+ * the sensitive meaning.
+ */
+const UNRELATED_BEFORE_KEYWORD: Record<string, ReadonlySet<string>> = {
+  subscription: new Set([
+    "calendar",
+    "feed",
+    "graphql",
+    "mailing",
+    "newsletter",
+    "notification",
+    "notifications",
+    "pubsub",
+    "push",
+    "realtime",
+    "rss",
+    "topic",
+    "websocket",
+  ]),
+  plans: new Set([
+    "day",
+    "diet",
+    "execution",
+    "exercise",
+    "lesson",
+    "meal",
+    "migration",
+    "nutrition",
+    "pension",
+    "query",
+    "registered",
+    "release",
+    "retirement",
+    "savings",
+    "sprint",
+    "study",
+    "terraform",
+    "test",
+    "training",
+    "travel",
+    "trip",
+    "workout",
+  ]),
+  policy: new Set([
+    "cache",
+    "cancellation",
+    "confirmation",
+    "cookie",
+    "cookies",
+    "deprecation",
+    "editorial",
+    "error",
+    "event",
+    "privacy",
+    "refund",
+    "release",
+    "retry",
+    "return",
+    "returns",
+    "shipping",
+    "support",
+    "usage",
+    "use",
+    "versioning",
+  ]),
+};
+
+// `checkout` in git tooling: the post-checkout hook and actions/checkout
+// wrappers. The git-hooks and CI rules report those files on their own.
+const GIT_TOOLING_ROOTS = new Set([
+  ".github",
+  ".githooks",
+  ".git-hooks",
+  ".gitlab",
+  ".husky",
+]);
+
+function isUnrelatedKeyword(path: string, index: number, text: string) {
+  const keyword = text.toLowerCase();
+  if (keyword === "checkout") {
+    const segmentStart = path.lastIndexOf("/", index) + 1;
+    const segmentEnd = path.indexOf("/", index);
+    const segment = path.slice(
+      segmentStart,
+      segmentEnd === -1 ? undefined : segmentEnd,
+    );
+    const root = path.split("/", 1)[0];
+    return segment === "post-checkout" || GIT_TOOLING_ROOTS.has(root);
+  }
+  const unrelated = UNRELATED_BEFORE_KEYWORD[keyword];
+  if (!unrelated) return false;
+  const word = precedingWord(path, index);
+  return word !== undefined && unrelated.has(word);
+}
+
+type KeywordHit = { pattern: RegExp; index: number; text: string };
+
+/**
+ * Every place in `path` where one of `patterns` matches, leaving out
+ * keywords that the words around them show to be unrelated.
+ */
+function keywordHits(path: string, patterns: RegExp[]): KeywordHit[] {
+  const hits: KeywordHit[] = [];
+  for (const pattern of patterns) {
+    const flags = pattern.flags.includes("g")
+      ? pattern.flags
+      : `${pattern.flags}g`;
+    for (const m of path.matchAll(new RegExp(pattern.source, flags))) {
+      if (!isUnrelatedKeyword(path, m.index, m[0])) {
+        hits.push({ pattern, index: m.index, text: m[0] });
+      }
+    }
+  }
+  return hits;
+}
+
+/**
  * Match for a sensitive area (auth, billing, security, pricing). Test files
  * for the area are still reported, one level lower: they exercise the area
- * rather than change it.
+ * rather than change it. `lowerFor`, when it returns a note, also reports the
+ * file one level lower and adds the note to the explanation.
  */
 function sensitiveAreaMatch(
   file: ChangedFile,
   patterns: RegExp[],
   area: string,
   reason: string,
+  lowerFor?: (file: ChangedFile, hits: KeywordHit[]) => string | null,
 ): RuleMatchDetail | null {
-  const matched = firstMatchingPattern(file.path, patterns);
-  if (!matched) return null;
-  const explain = `Matched built-in path pattern ${matched.toString()}`;
+  const hits = keywordHits(file.path, patterns);
+  if (hits.length === 0) return null;
+  const explain = `Matched built-in path pattern ${hits[0].pattern.toString()}`;
   if (isTestFile(file)) {
     return {
       reason: `Test file '${file.path}' is a test for ${area}`,
@@ -151,7 +301,72 @@ function sensitiveAreaMatch(
       lowerSeverity: true,
     };
   }
+  const note = lowerFor?.(file, hits);
+  if (note) {
+    return {
+      reason,
+      explain: `${explain}; ${note}, reported one level below the rule's severity`,
+      lowerSeverity: true,
+    };
+  }
   return { reason, explain };
+}
+
+// Folders of personal-finance and planning apps, where `payments` in a file
+// name is the app's own data (`forecast/card-payments-term.ts`), not code
+// that takes payments.
+const FINANCE_DOMAIN_FOLDERS = new Set([
+  "amortization",
+  "budget",
+  "budgeting",
+  "budgets",
+  "calculator",
+  "calculators",
+  "cashflow",
+  "debt",
+  "debts",
+  "forecast",
+  "forecasting",
+  "forecasts",
+  "loan",
+  "loans",
+  "mortgage",
+  "mortgages",
+  "planner",
+  "projection",
+  "projections",
+  "retirement",
+  "savings",
+  "simulation",
+  "simulations",
+  "simulator",
+]);
+
+/**
+ * `payment` only in the file name of a file inside a finance-domain folder,
+ * with no other billing keyword. Renames keep the full severity so a move
+ * cannot lower a payment file's review.
+ */
+function financeDomainPayment(
+  file: ChangedFile,
+  hits: KeywordHit[],
+): string | null {
+  if (file.status === "renamed") return null;
+  const nameStart = file.path.lastIndexOf("/") + 1;
+  if (nameStart === 0) return null;
+  const onlyPaymentInName = hits.every(
+    (h) => h.text.toLowerCase() === "payment" && h.index >= nameStart,
+  );
+  if (!onlyPaymentInName) return null;
+  const folder = file.path
+    .slice(0, nameStart - 1)
+    .split("/")
+    .find((segment) =>
+      pathWords(segment).some((w) => FINANCE_DOMAIN_FOLDERS.has(w)),
+    );
+  return folder === undefined
+    ? null
+    : `'payment' appears only in the file name, inside the finance-domain folder '${folder}'`;
 }
 
 // ---------------------------------------------------------------------------
@@ -626,6 +841,7 @@ export const DEFAULT_RULES: Rule[] = [
         BILLING_PATHS,
         "billing or payment logic",
         `File '${file.path}' touches billing or payment logic`,
+        financeDomainPayment,
       );
     },
   },
