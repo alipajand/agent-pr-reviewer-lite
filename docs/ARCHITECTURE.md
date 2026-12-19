@@ -130,11 +130,11 @@ shouldFail(overallRisk, failOn)
 
 ## Risk levels and rules
 
-| Level    | Meaning                                                                                                                                    |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `high`   | Auth, billing, security, migrations, deleted tests                                                                                         |
-| `medium` | Env files, lockfiles, generated files, public routes, pricing copy, new deps, tests for auth, billing, or security, conditional test skips |
-| `low`    | Tests for pricing or marketing copy                                                                                                        |
+| Level    | Meaning                                                                                                                                  |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `high`   | Auth, billing, security, migrations, deleted tests                                                                                       |
+| `medium` | Env files, lockfiles, generated files, page routes, pricing copy, new deps, tests for auth, billing, or security, conditional test skips |
+| `low`    | Tests for pricing or marketing copy                                                                                                      |
 
 Severity order: `low` (0) < `medium` (1) < `high` (2), stored in `RISK_LEVEL_ORDER`.
 

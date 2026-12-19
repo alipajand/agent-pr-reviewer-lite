@@ -90,7 +90,7 @@ Markdown and documentation files are ignored via the `ignore` config field so do
 The workflow in `.github/workflows/agent-pr-risk.yml`:
 
 - Runs on every pull request to any branch
-- Fails the check (`exit 1`) only when overall risk is **high** — meaning medium-risk findings (lockfiles, generated files, public routes, pricing copy) produce a warning comment but do **not** block the PR
+- Fails the check (`exit 1`) only when overall risk is **high** — meaning medium-risk findings (lockfiles, generated files, page routes, pricing copy) produce a warning comment but do **not** block the PR
 - Posts (or updates) a Markdown report as a PR comment via `--github-comment`
 - Requires `permissions: pull-requests: write` (set in the workflow file)
 - Does **not** touch any production application code

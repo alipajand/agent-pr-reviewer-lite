@@ -841,14 +841,16 @@ export const DEFAULT_RULES: Rule[] = [
 
   {
     id: "public-route-changed",
-    label: "Public route changed",
+    label: "Page route changed",
     severity: "medium",
     requiredReview: "public route",
     match(file) {
       const matched = firstMatchingPattern(file.path, PUBLIC_ROUTE_PATHS);
       if (matched) {
         return {
-          reason: `Public route file '${file.path}' was ${file.status}`,
+          // The path says nothing about who can reach the route (route
+          // groups such as `(app)/` are often behind sign-in), so do not call it public.
+          reason: `Page route file '${file.path}' was ${file.status} — check who can reach it`,
           explain: `Matched built-in path pattern ${matched.toString()}`,
         };
       }

@@ -62,6 +62,6 @@ jobs:
         #   2 — tool/config/git error (also blocks merge)
         #
         # --fail-on high means medium-risk areas (lockfiles, generated files,
-        # public routes, pricing copy) produce a warning comment but do NOT
+        # page routes, pricing copy) produce a warning comment but do NOT
         # block the PR. Only auth, billing, migration, security, or deleted
         # tests trigger a CI failure.

@@ -135,7 +135,7 @@ pnpm agent-pr-reviewer-lite \
   --fail-on medium
 ```
 
-Recommended for security-sensitive projects. Blocks merges when any **medium** or **high** finding is detected (e.g. lockfile changed, generated file edited, public route modified).
+Recommended for security-sensitive projects. Blocks merges when any **medium** or **high** finding is detected (e.g. lockfile changed, generated file edited, page route modified).
 
 ## Using a config file
 

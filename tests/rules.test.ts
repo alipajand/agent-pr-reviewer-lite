@@ -711,6 +711,19 @@ describe("public-route-changed", () => {
     const f = findings.find((x) => x.id === "public-route-changed");
     expect(f?.requiredReview).toBe("public route");
   });
+
+  it("does not claim a route behind sign-in is public", () => {
+    const path = "src/app/(app)/dashboard/page.tsx";
+    const f = applyRules([file(path, "added")], DEFAULT_RULES).find(
+      (x) => x.id === "public-route-changed",
+    );
+    expect(f?.severity).toBe("medium");
+    expect(f?.label).toBe("Page route changed");
+    expect(f?.reason).toBe(
+      `Page route file '${path}' was added — check who can reach it`,
+    );
+    expect(`${f?.label} ${f?.reason}`).not.toMatch(/public/i);
+  });
 });
 
 // ---------------------------------------------------------------------------
