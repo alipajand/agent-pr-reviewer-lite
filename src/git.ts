@@ -7,6 +7,43 @@ import type { ChangedFile, ChangeStatus } from "./types.js";
 const MAX_GIT_OUTPUT_BYTES = 64 * 1024 * 1024;
 
 /**
+ * Variables that point git at a repository other than the one `cwd` is in.
+ * An explicit `cwd` names the repository to review, so they are dropped.
+ */
+const REPOSITORY_LOCATION_VARIABLES = [
+  "GIT_DIR",
+  "GIT_WORK_TREE",
+  "GIT_INDEX_FILE",
+  "GIT_COMMON_DIR",
+  "GIT_OBJECT_DIRECTORY",
+  "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+  "GIT_NAMESPACE",
+];
+
+/**
+ * Environment for every git call. The directory under review can contain
+ * files a pull request committed, including the layout of a bare repository
+ * (`HEAD`, `objects/`, `refs/`, `config`). With `safe.bareRepository=explicit`
+ * git's discovery never uses such a directory, so its config, which can run
+ * commands, is never read. Appended after any `GIT_CONFIG_COUNT` entries.
+ */
+export function gitEnvironment(
+  cwd?: string,
+  env: NodeJS.ProcessEnv = process.env,
+): NodeJS.ProcessEnv {
+  const result: NodeJS.ProcessEnv = { ...env };
+  if (cwd !== undefined) {
+    for (const name of REPOSITORY_LOCATION_VARIABLES) delete result[name];
+  }
+  const existing = Number(result.GIT_CONFIG_COUNT ?? "0");
+  const index = Number.isInteger(existing) && existing > 0 ? existing : 0;
+  result[`GIT_CONFIG_KEY_${index}`] = "safe.bareRepository";
+  result[`GIT_CONFIG_VALUE_${index}`] = "explicit";
+  result.GIT_CONFIG_COUNT = String(index + 1);
+  return result;
+}
+
+/**
  * Reject refs containing null bytes before they reach execFileSync, which
  * would throw its own lower-level error. Keeps the error message consistent.
  */
@@ -250,7 +287,12 @@ export function getAddedLinesByFile(
         "--end-of-options",
         `${base}...${head}`,
       ],
-      { encoding: "utf8", maxBuffer: MAX_GIT_OUTPUT_BYTES, cwd },
+      {
+        encoding: "utf8",
+        maxBuffer: MAX_GIT_OUTPUT_BYTES,
+        cwd,
+        env: gitEnvironment(cwd),
+      },
     );
     return parseAddedLines(output);
   } catch {
@@ -285,7 +327,12 @@ export function getChangedFiles(
         "--end-of-options",
         `${base}...${head}`,
       ],
-      { encoding: "utf8", maxBuffer: MAX_GIT_OUTPUT_BYTES, cwd },
+      {
+        encoding: "utf8",
+        maxBuffer: MAX_GIT_OUTPUT_BYTES,
+        cwd,
+        env: gitEnvironment(cwd),
+      },
     );
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -336,6 +383,7 @@ function readBlob(
         maxBuffer: maxBytes,
         stdio: ["ignore", "pipe", "ignore"],
         cwd,
+        env: gitEnvironment(cwd),
       },
     );
   } catch {
@@ -368,7 +416,12 @@ function setAddedDependencies(
     mergeBase = execFileSync(
       "git",
       ["merge-base", "--end-of-options", base, head],
-      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], cwd },
+      {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+        cwd,
+        env: gitEnvironment(cwd),
+      },
     ).trim();
   } catch {
     return;
@@ -379,13 +432,20 @@ function setAddedDependencies(
     const headDeps = headText === null ? null : dependencyNames(headText);
     if (headDeps === null) continue;
 
-    const basePath = file.status === "renamed" ? file.previousPath : file.path;
-    const baseText =
-      file.status === "added" || !basePath
-        ? null
-        : readBlob(mergeBase, basePath, MAX_PACKAGE_JSON_BYTES, cwd);
-    const baseDeps =
-      baseText === null ? new Set<string>() : dependencyNames(baseText);
+    let baseDeps: Set<string> | null = new Set<string>();
+    if (file.status !== "added") {
+      // A base manifest that cannot be read (too large, or no previous path)
+      // must not make every head dependency look new: leave the file to the
+      // added-lines check instead.
+      const basePath = file.previousPath ?? file.path;
+      const baseText = readBlob(
+        mergeBase,
+        basePath,
+        MAX_PACKAGE_JSON_BYTES,
+        cwd,
+      );
+      baseDeps = baseText === null ? null : dependencyNames(baseText);
+    }
     if (baseDeps === null) continue;
 
     file.addedDependencies = [...headDeps].filter(
@@ -416,6 +476,7 @@ export function readFileAtRef(
         maxBuffer: maxBytes,
         stdio: ["ignore", "pipe", "pipe"],
         cwd,
+        env: gitEnvironment(cwd),
       },
     );
   } catch (err) {

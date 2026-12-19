@@ -3,9 +3,15 @@
  * base commit and a head commit and reviews `main...HEAD` with `cwd` set to
  * the repository, so the process working directory is never changed.
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ReviewError, reviewChanges } from "../src/review.js";
@@ -19,6 +25,7 @@ import {
 const repos: string[] = [];
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   for (const dir of repos.splice(0))
     rmSync(dir, { recursive: true, force: true });
 });
@@ -165,6 +172,21 @@ describe("dependency-added", () => {
     expect(findings.map((f) => f.reason)).toEqual(["Added dependency: lodash"]);
   });
 
+  it("does not report every dependency when the base manifest is too large to read", () => {
+    const manifest = (description: string) =>
+      JSON.stringify(
+        { description, dependencies: { lodash: "^4.0.0", react: "^19.0.0" } },
+        null,
+        2,
+      );
+    const padding = "x".repeat(1024 * 1024);
+    const dir = repoWith(
+      { "package.json": manifest(padding) },
+      { "package.json": manifest("short") },
+    );
+    expect(ids(dir)).not.toContain("dependency-added");
+  });
+
   it("does not report a version bump of an existing dependency", () => {
     const dir = repoWith(
       { "apps/web/package.json": '{"dependencies":{"react":"^18.0.0"}}' },
@@ -226,6 +248,63 @@ describe("reviewer config protection", () => {
     expect(result.report.findings.map((f) => f.id)).toContain(
       "reviewer-config-changed",
     );
+  });
+
+  it("matches a custom config path without case and as a literal", () => {
+    const dir = repoWith({ "conf[1].json": "{}" }, { "a.txt": "a\n" });
+    const found = (path: string) =>
+      reviewChanges({
+        base: "main",
+        cwd: dir,
+        configPath: "conf[1].json",
+        changedFiles: [{ path, status: "modified" }],
+      }).report.findings.some((f) => f.id === "reviewer-config-changed");
+    expect(found("CONF[1].JSON")).toBe(true);
+    expect(found("conf1.json")).toBe(false);
+  });
+});
+
+describe("git environment", () => {
+  it("reviews the repository in cwd even when GIT_DIR names another one", () => {
+    const other = repoWith({}, { "docs/guide.md": "# guide\n" });
+    const dir = repoWith({}, { ".github/workflows/ci.yml": "on: push\n" });
+    vi.stubEnv("GIT_DIR", join(other, ".git"));
+    vi.stubEnv("GIT_WORK_TREE", other);
+    expect(ids(dir)).toContain("ci-workflow-changed");
+  });
+
+  it("never uses a bare repository a pull request committed under cwd", () => {
+    const dir = repoWith({}, { "a.txt": "a\n" });
+    const marker = join(dir, "..", `${dir.split("/").pop()}-PWNED`);
+    repos.push(marker);
+    const planted = join(dir, "packages", "app");
+    write(planted, {
+      HEAD: "ref: refs/heads/main\n",
+      "objects/info/.keep": "",
+      "refs/heads/.keep": "",
+      config: [
+        "[core]",
+        "\trepositoryformatversion = 1",
+        "\tbare = false",
+        "\tworktree = .",
+        `\tsshCommand = touch '${marker}' #`,
+        "[extensions]",
+        "\tpartialClone = origin",
+        '[remote "origin"]',
+        "\turl = ssh://example.invalid/x",
+        "\tpromisor = true",
+        "",
+      ].join("\n"),
+    });
+    commit(dir, "plant");
+    const head = git(["rev-parse", "HEAD"], dir).trim();
+    const base = git(["rev-parse", "main"], dir).trim();
+    try {
+      reviewChanges({ base, head, cwd: planted });
+    } catch {
+      // Either outcome is fine; only the planted config must not run.
+    }
+    expect(existsSync(marker)).toBe(false);
   });
 });
 

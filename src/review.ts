@@ -9,6 +9,7 @@ import {
   applyRuleSettings,
   buildExtraRules,
   buildPresetRules,
+  type Rule,
 } from "./rules.js";
 import { loadCodeowners, ownersFor } from "./codeowners.js";
 import type {
@@ -106,6 +107,32 @@ function customConfigDiffPath(
 }
 
 /**
+ * Flags a change to the custom config file. The path is compared as a literal
+ * and without case: on a case-insensitive file system `review.json` loads a
+ * tracked `REVIEW.JSON`, and a glob would treat `[` or `*` in the name as
+ * patterns.
+ */
+function customConfigRule(configDiffPath: string): Rule {
+  const target = configDiffPath.toLowerCase();
+  return {
+    id: "reviewer-config-changed",
+    label: "PR risk reviewer config changed",
+    severity: "high",
+    requiredReview: "risk review policy",
+    match(file) {
+      const matchedPath = [file.path, file.previousPath].find(
+        (path) => path?.toLowerCase() === target,
+      );
+      if (!matchedPath) return null;
+      return {
+        reason: `Reviewer config '${matchedPath}' was ${file.status} — a pull request can use it to weaken its own review`,
+        explain: `Matched the configured config path "${configDiffPath}"`,
+      };
+    },
+  };
+}
+
+/**
  * Ignore patterns come from the repository under review, so they must not be
  * able to hide a change to the reviewer's own config, and a rename is hidden
  * only when both its old and new paths are ignored.
@@ -176,17 +203,7 @@ export function reviewChanges(options: ReviewOptions = {}): ReviewResult {
   }
 
   const configDiffPath = customConfigDiffPath(options.configPath, cwd);
-  const configRules = configDiffPath
-    ? buildExtraRules([
-        {
-          id: "reviewer-config-changed",
-          label: "PR risk reviewer config changed",
-          severity: "high",
-          patterns: [configDiffPath],
-          requiredReview: "risk review policy",
-        },
-      ])
-    : [];
+  const configRules = configDiffPath ? [customConfigRule(configDiffPath)] : [];
 
   let rules;
   try {

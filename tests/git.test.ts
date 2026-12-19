@@ -16,6 +16,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  gitEnvironment,
   getChangedFiles,
   getChangedFilesFromInput,
   parseAddedLines,
@@ -477,5 +478,36 @@ describe("getChangedFiles — content for rules", () => {
     expect(getChangedFiles("HEAD~1", "HEAD")[0]?.addedLines).toEqual([
       "export const x = 1;",
     ]);
+  });
+});
+
+describe("gitEnvironment", () => {
+  it("appends safe.bareRepository after existing GIT_CONFIG_COUNT entries", () => {
+    const env = gitEnvironment(undefined, {
+      GIT_CONFIG_COUNT: "1",
+      GIT_CONFIG_KEY_0: "user.name",
+      GIT_CONFIG_VALUE_0: "x",
+      GIT_DIR: "/elsewhere/.git",
+    });
+    expect(env).toMatchObject({
+      GIT_CONFIG_COUNT: "2",
+      GIT_CONFIG_KEY_0: "user.name",
+      GIT_CONFIG_KEY_1: "safe.bareRepository",
+      GIT_CONFIG_VALUE_1: "explicit",
+      GIT_DIR: "/elsewhere/.git",
+    });
+  });
+
+  it("drops repository-location variables only when cwd is given", () => {
+    const env = gitEnvironment("/repo", {
+      GIT_CONFIG_COUNT: "nope",
+      GIT_DIR: "/elsewhere/.git",
+      GIT_WORK_TREE: "/elsewhere",
+      PATH: "/bin",
+    });
+    expect(env.GIT_DIR).toBeUndefined();
+    expect(env.GIT_WORK_TREE).toBeUndefined();
+    expect(env.PATH).toBe("/bin");
+    expect(env.GIT_CONFIG_KEY_0).toBe("safe.bareRepository");
   });
 });
