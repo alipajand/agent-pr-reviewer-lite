@@ -331,6 +331,15 @@ function isInvokedDirectly(): boolean {
 const invokedDirectly = isInvokedDirectly();
 
 if (invokedDirectly) {
+  // A reader that stops early (`… | head`) closes the pipe. That is not an
+  // error: writing stops and the exit code already set is kept, instead of an
+  // unhandled EPIPE stack trace (commander writes --help and --version with
+  // process.stdout.write, which does not ignore it the way console.log does).
+  for (const stream of [process.stdout, process.stderr]) {
+    stream.on("error", (err: NodeJS.ErrnoException) => {
+      if (err.code !== "EPIPE") throw err;
+    });
+  }
   // No process.exit here either: the process ends once stdout and stderr
   // have drained, with the exit code that run() set.
   run().catch((err) => {

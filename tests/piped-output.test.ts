@@ -276,6 +276,42 @@ describe.skipIf(!existsSync(DIST_CLI) && !process.env.CI)(
       30_000,
     );
 
+    it.each([
+      [["--help"], 0],
+      [["--version"], 0],
+      [["--changed-files", "high.txt", "--format", "json"], 1],
+    ])(
+      "keeps exit code %j → %i without a stack trace when the reader closes early",
+      async (args, code) => {
+        const result = await new Promise<PipedResult>(
+          (resolvePromise, reject) => {
+            const child = spawn(
+              process.execPath,
+              [DIST_CLI, ...(args as string[])],
+              {
+                cwd: workDir,
+                stdio: ["ignore", "pipe", "pipe"],
+              },
+            );
+            const err: Buffer[] = [];
+            child.stdout.destroy();
+            child.stderr.on("data", (chunk: Buffer) => err.push(chunk));
+            child.on("error", reject);
+            child.on("close", (exit) =>
+              resolvePromise({
+                stdout: "",
+                stderr: Buffer.concat(err).toString("utf8"),
+                code: exit,
+              }),
+            );
+          },
+        );
+        expect(result.code).toBe(code);
+        expect(result.stderr).toBe("");
+      },
+      30_000,
+    );
+
     it("exits 0 after --help and --version", async () => {
       const help = await runPiped(["--help"]);
       expect(help.code).toBe(0);
