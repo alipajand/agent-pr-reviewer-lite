@@ -11,6 +11,7 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `--changed-files -` reads stdin to the end even when the writer has not sent anything yet. A synchronous read of a pipe failed with `EAGAIN` and exit 2, so `git diff --name-status … | agent-pr-reviewer-lite --changed-files -` depended on timing (#85).
 - A report written to a pipe (for example `agent-pr-reviewer-lite --format json | jq .`) is no longer cut off at 64 or 128 KiB when the run fails the `--fail-on` threshold (#81). The CLI called `process.exit` right after printing, and writes to a pipe are asynchronous in Node.js, so the process ended before stdout drained. It now sets `process.exitCode` and lets the process end once stdout and stderr are flushed. This affected every format (text, json, markdown, sarif, junit, github); output to a file or a terminal was complete. Exit codes 0, 1, and 2 and the error messages are unchanged. `run()` no longer calls `process.exit`: it sets `process.exitCode` and returns.
 
 ## [1.2.1] - 2026-12-19
