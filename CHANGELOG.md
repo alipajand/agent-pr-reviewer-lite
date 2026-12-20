@@ -9,6 +9,10 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `--github-comment` no longer keeps the process open when the GitHub API stalls (#84). Each request to list, create, or update the comment, including reading its response body, now times out after 30 seconds, and response bodies that are not read are cancelled. Before, a server that stalled before or after sending headers kept a run waiting until the connection timed out (about 107 seconds in the test reported in #84), even when the comment had already been posted. A timeout is reported like any other failed comment post, as `Warning: Failed to post GitHub comment: GitHub API request timed out after 30000 ms …` on stderr, and does not change the exit code. The message does not include the token.
+
 ## [1.2.2] - 2026-12-20
 
 ### Fixed
