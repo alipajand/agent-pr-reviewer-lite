@@ -21,8 +21,9 @@ import {
   closeSync,
   existsSync,
   mkdtempSync,
+  fstatSync,
   openSync,
-  readFileSync,
+  readSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -109,7 +110,9 @@ function runPiped(
 /** Runs the CLI with stdout redirected to a file and returns what it wrote. */
 function runToFile(args: string[]): { stdout: string; code: number | null } {
   const outPath = join(workDir, `out-${args.join("-").replace(/\W+/g, "_")}`);
-  const fd = openSync(outPath, "w");
+  // Read back through the same descriptor, not the path, so the test reads
+  // exactly the file the CLI wrote to.
+  const fd = openSync(outPath, "w+");
   try {
     const result = spawnSync(process.execPath, [DIST_CLI, ...args], {
       cwd: workDir,
@@ -117,7 +120,9 @@ function runToFile(args: string[]): { stdout: string; code: number | null } {
       stdio: ["ignore", fd, "pipe"],
       timeout: 30_000,
     });
-    return { stdout: readFileSync(outPath, "utf8"), code: result.status };
+    const written = Buffer.alloc(fstatSync(fd).size);
+    readSync(fd, written, 0, written.length, 0);
+    return { stdout: written.toString("utf8"), code: result.status };
   } finally {
     closeSync(fd);
   }
