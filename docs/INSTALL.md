@@ -1,19 +1,53 @@
 # Installation
 
-`agent-pr-reviewer-lite` is not published to npm yet. This project will publish it as
-`@alipajand/agent-pr-reviewer-lite`. **Do not install the unscoped `agent-pr-reviewer-lite` from the
+`agent-pr-reviewer-lite` is published to npm as `@alipajand/agent-pr-reviewer-lite`. **Do not install the unscoped `agent-pr-reviewer-lite` from the
 npm registry**: a package someone else registers under that name would run in your CI.
-
-Until then, run a release from GitHub. The CLI is built during install. Pin the release's commit
-SHA, because tags can be moved: `bc1bd1943f0e5e9d148f31661832812499f96828` is `v1.2.2`.
 
 ## Requirements
 
 - Node.js 22.13 or later, and git (unless you pass `--changed-files`).
-- npm 11 or later to run it from GitHub. Node.js 24 ships npm 11. npm 10, the default on Node.js 22,
-  exits with code 1 and no message when `npx` runs a package from git.
 
 ## Run with npx
+
+```bash
+npx @alipajand/agent-pr-reviewer-lite@1.2.2 --base main
+```
+
+Pin the version in scripts and CI. A published npm version never changes.
+
+## Project dev dependency
+
+```bash
+npm install --save-dev @alipajand/agent-pr-reviewer-lite@1.2.2
+npx agent-pr-reviewer-lite --base main
+```
+
+With pnpm:
+
+```bash
+pnpm add -D @alipajand/agent-pr-reviewer-lite@1.2.2
+pnpm agent-pr-reviewer-lite --base main
+```
+
+## Global install
+
+```bash
+npm install -g @alipajand/agent-pr-reviewer-lite@1.2.2
+agent-pr-reviewer-lite --base main
+```
+
+## Check where a release came from
+
+Each release is published by this repository's `.github/workflows/publish.yml` from the release tag,
+with [npm provenance](https://docs.npmjs.com/generating-provenance-statements). In a project that
+has the package installed, `npm audit signatures` checks the registry signature and the provenance
+attestation. The package page on npmjs.com links the provenance to the commit and the workflow run.
+
+## From GitHub, pinned to a commit
+
+To run a commit that is not on npm, or to avoid the registry, run it from GitHub with npm 11 or later
+(npm 10, the default on Node.js 22, exits with code 1 and no message when `npx` runs a package from
+git). Pin the commit SHA, because tags can be moved: `bc1bd1943f0e5e9d148f31661832812499f96828` is `v1.2.2`.
 
 ```bash
 npx --yes --allow-git=all \
@@ -21,36 +55,12 @@ npx --yes --allow-git=all \
   -- agent-pr-reviewer-lite --base main
 ```
 
-`--allow-git=all` is required on npm 12, which refuses packages fetched from git by default
-(`EALLOWGIT: Fetching packages of type "git" have been disabled`). npm 11 accepts the flag too.
-
-## Global install
-
-Prefer `npx`. On npm 11, a global install from git fails while building the CLI: npm runs the
-`prepare` build as another global install, so TypeScript and `@types/node` are never installed and
-the build stops with `tsc: command not found` or
-`TS2688: Cannot find type definition file for 'node'`. On npm 12 it works:
-
-```bash
-npm install -g --allow-git=all github:alipajand/agent-pr-reviewer-lite#bc1bd1943f0e5e9d148f31661832812499f96828
-agent-pr-reviewer-lite --base main
-```
-
-## Project dev dependency (pnpm)
-
-pnpm 11 and later refuse to build a git package that is not allowed in `pnpm-workspace.yaml`
-(`ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`), and then do not add it. Add the entry first:
+`--allow-git=all` is required on npm 12, which refuses packages fetched from git by default. pnpm 11
+and later also refuse to build a git package until it is allowed in `pnpm-workspace.yaml`:
 
 ```yaml
 allowBuilds:
   "@alipajand/agent-pr-reviewer-lite@https://codeload.github.com/alipajand/agent-pr-reviewer-lite/tar.gz/bc1bd1943f0e5e9d148f31661832812499f96828": true
-```
-
-Then add the package and run it:
-
-```bash
-pnpm add -D github:alipajand/agent-pr-reviewer-lite#bc1bd1943f0e5e9d148f31661832812499f96828
-pnpm agent-pr-reviewer-lite --base main
 ```
 
 ## GitHub Actions
