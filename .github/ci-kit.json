@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/alipajand/ci-kit/main/schema/ci-kit.config.v1.json",
+  "version": 1,
+  "workflow": ".github/workflows/ci.yml",
+  "fullBranches": [],
+  "jobs": {
+    "package": {
+      "paths": [
+        "src/**",
+        "scripts/**",
+        "package.json",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "tsconfig.json",
+        "README.md",
+        "LICENSE"
+      ]
+    }
+  },
+  "alwaysRun": ["ci"],
+  "alwaysRunPaths": [
+    "tests/**",
+    "examples/**",
+    "bench/**",
+    "vitest.config.ts",
+    ".claude/**",
+    ".cursor/**",
+    "AGENTS.md",
+    "CLAUDE.md",
+    ".editorconfig",
+    ".prettierignore",
+    ".prettierrc.json"
+  ],
+  "noImpact": [
+    "docs/**",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    ".gitignore",
+    ".vscode/**",
+    ".github/dependabot.yml"
+  ]
+}
