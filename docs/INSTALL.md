@@ -5,7 +5,7 @@
 npm registry**: a package someone else registers under that name would run in your CI.
 
 Until then, run a release from GitHub. The CLI is built during install. Pin the release's commit
-SHA, because tags can be moved: `90a7c3c7af2f509f8297c26712195ec195d38e2d` is `v1.2.0`.
+SHA, because tags can be moved: `edecd05a621c94aca62d98c86b9c19afbe3b69cb` is `v1.2.1`.
 
 ## Requirements
 
@@ -17,7 +17,7 @@ SHA, because tags can be moved: `90a7c3c7af2f509f8297c26712195ec195d38e2d` is `v
 
 ```bash
 npx --yes --allow-git=all \
-  --package=github:alipajand/agent-pr-reviewer-lite#90a7c3c7af2f509f8297c26712195ec195d38e2d \
+  --package=github:alipajand/agent-pr-reviewer-lite#edecd05a621c94aca62d98c86b9c19afbe3b69cb \
   -- agent-pr-reviewer-lite --base main
 ```
 
@@ -32,7 +32,7 @@ the build stops with `tsc: command not found` or
 `TS2688: Cannot find type definition file for 'node'`. On npm 12 it works:
 
 ```bash
-npm install -g --allow-git=all github:alipajand/agent-pr-reviewer-lite#90a7c3c7af2f509f8297c26712195ec195d38e2d
+npm install -g --allow-git=all github:alipajand/agent-pr-reviewer-lite#edecd05a621c94aca62d98c86b9c19afbe3b69cb
 agent-pr-reviewer-lite --base main
 ```
 
@@ -43,13 +43,13 @@ pnpm 11 and later refuse to build a git package that is not allowed in `pnpm-wor
 
 ```yaml
 allowBuilds:
-  "@alipajand/agent-pr-reviewer-lite@https://codeload.github.com/alipajand/agent-pr-reviewer-lite/tar.gz/90a7c3c7af2f509f8297c26712195ec195d38e2d": true
+  "@alipajand/agent-pr-reviewer-lite@https://codeload.github.com/alipajand/agent-pr-reviewer-lite/tar.gz/edecd05a621c94aca62d98c86b9c19afbe3b69cb": true
 ```
 
 Then add the package and run it:
 
 ```bash
-pnpm add -D github:alipajand/agent-pr-reviewer-lite#90a7c3c7af2f509f8297c26712195ec195d38e2d
+pnpm add -D github:alipajand/agent-pr-reviewer-lite#edecd05a621c94aca62d98c86b9c19afbe3b69cb
 pnpm agent-pr-reviewer-lite --base main
 ```
 
