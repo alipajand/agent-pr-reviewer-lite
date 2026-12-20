@@ -2,13 +2,14 @@
  * In-process tests for the CLI `run` entrypoint.
  *
  * Unlike the subprocess e2e tests, these import src/cli.ts directly and invoke
- * `run(argv)` so the logic is measured by coverage. process.exit, console.log,
- * and console.error are stubbed; a temp git repo + chdir provides a real diff
+ * `run(argv)` so the logic is measured by coverage. console.log and
+ * console.error are stubbed; a temp git repo + chdir provides a real diff
  * for getChangedFiles to read.
  *
- * Exit handling: process.exit is mocked to throw ExitSignal so control returns
- * to the test. An undefined captured code means run() completed without calling
- * process.exit (success / exit 0).
+ * Exit handling: run() sets process.exitCode instead of calling process.exit
+ * (#81), so the helper reads and restores it. process.exit is stubbed to throw
+ * so a regression that calls it fails the test instead of killing the worker.
+ * An undefined captured code means run() left the exit code unset (exit 0).
  */
 
 import { describe, it, expect, vi, afterEach } from "vitest";
@@ -20,12 +21,6 @@ import { run } from "../src/cli.js";
 
 // ─── exit / console capture ───────────────────────────────────────────────────
 
-class ExitSignal extends Error {
-  constructor(public code: number) {
-    super(`exit:${code}`);
-  }
-}
-
 type Captured = {
   stdout: string;
   stderr: string;
@@ -36,7 +31,8 @@ type Captured = {
 async function runCli(flags: string[]): Promise<Captured> {
   const out: string[] = [];
   const err: string[] = [];
-  let exitCode: number | undefined;
+  const previousExitCode = process.exitCode;
+  process.exitCode = undefined;
 
   const logSpy = vi.spyOn(console, "log").mockImplementation((...args) => {
     out.push(args.join(" "));
@@ -47,15 +43,16 @@ async function runCli(flags: string[]): Promise<Captured> {
   const exitSpy = vi.spyOn(process, "exit").mockImplementation(((
     code?: number,
   ) => {
-    exitCode = code ?? 0;
-    throw new ExitSignal(exitCode);
+    throw new Error(`run() called process.exit(${String(code)})`);
   }) as never);
 
+  let exitCode: number | undefined;
   try {
     await run(["node", "cli", ...flags]);
-  } catch (e) {
-    if (!(e instanceof ExitSignal)) throw e;
   } finally {
+    const code = process.exitCode;
+    exitCode = code === undefined ? undefined : Number(code);
+    process.exitCode = previousExitCode;
     logSpy.mockRestore();
     errSpy.mockRestore();
     exitSpy.mockRestore();

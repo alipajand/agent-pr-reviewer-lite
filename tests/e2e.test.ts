@@ -11,7 +11,7 @@
  *   6. Asserts on exit code, stdout, and stderr.
  *
  * The CLI subprocess inherits the real git binary and the real src/ tree,
- * so this exercises the full path: git diff → rules → reporter → process.exit.
+ * so this exercises the full path: git diff → rules → reporter → exit code.
  */
 
 import { describe, it, expect, afterEach } from "vitest";
