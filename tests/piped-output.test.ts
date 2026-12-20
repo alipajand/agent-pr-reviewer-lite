@@ -23,6 +23,7 @@ import {
   mkdtempSync,
   fstatSync,
   openSync,
+  readFileSync,
   readSync,
   rmSync,
   writeFileSync,
@@ -311,6 +312,38 @@ describe.skipIf(!existsSync(DIST_CLI) && !process.env.CI)(
       },
       30_000,
     );
+
+    it("reads --changed-files - from a pipe whose writer starts late", async () => {
+      const result = await new Promise<PipedResult>(
+        (resolvePromise, reject) => {
+          const child = spawn(
+            process.execPath,
+            [DIST_CLI, "--changed-files", "-", "--format", "json"],
+            { cwd: workDir, stdio: ["pipe", "pipe", "pipe"] },
+          );
+          const out: Buffer[] = [];
+          const err: Buffer[] = [];
+          child.stdout.on("data", (chunk: Buffer) => out.push(chunk));
+          child.stderr.on("data", (chunk: Buffer) => err.push(chunk));
+          child.on("error", reject);
+          child.on("close", (code) =>
+            resolvePromise({
+              stdout: Buffer.concat(out).toString("utf8"),
+              stderr: Buffer.concat(err).toString("utf8"),
+              code,
+            }),
+          );
+          setTimeout(() => {
+            child.stdin.end(readFileSync(highList, "utf8"));
+          }, 300);
+        },
+      );
+
+      expect(result.stderr).toBe("");
+      expect(result.code).toBe(1);
+      const parsed = JSON.parse(result.stdout) as { findingCount: number };
+      expect(parsed.findingCount).toBe(FILE_COUNT);
+    }, 30_000);
 
     it("exits 0 after --help and --version", async () => {
       const help = await runPiped(["--help"]);

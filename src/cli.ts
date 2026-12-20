@@ -2,7 +2,7 @@
 import { Command } from "commander";
 import { pathToFileURL } from "node:url";
 import { realpathSync } from "node:fs";
-import { getChangedFilesFromInput } from "./git.js";
+import { getChangedFilesFromInput, parseChangedFilesInput } from "./git.js";
 import { tryPostGitHubComment } from "./github.js";
 import { BUILTIN_PRESET_NAMES } from "./rules.js";
 import { ReviewError, reviewChanges } from "./review.js";
@@ -49,6 +49,17 @@ class CliExit extends Error {
 
 function exitWith(code: number): never {
   throw new CliExit(code);
+}
+
+/**
+ * Reads all of stdin. A synchronous read of fd 0 fails with EAGAIN when stdin
+ * is a pipe whose writer has not sent anything yet (`git diff … | cli
+ * --changed-files -`), so the CLI reads it as a stream instead.
+ */
+async function readStdin(): Promise<string> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
+  return Buffer.concat(chunks).toString("utf8");
 }
 
 function collectPreset(value: string, previous: string[] = []): string[] {
@@ -212,7 +223,10 @@ Examples:
       let changedFiles: ChangedFile[] | undefined;
       if (opts.changedFiles) {
         try {
-          changedFiles = getChangedFilesFromInput(opts.changedFiles as string);
+          changedFiles =
+            opts.changedFiles === "-"
+              ? parseChangedFilesInput(await readStdin())
+              : getChangedFilesFromInput(opts.changedFiles as string);
         } catch (err) {
           console.error(
             `Error: failed to read changed files input.\n` +
