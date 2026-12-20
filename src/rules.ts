@@ -35,7 +35,11 @@ function matchesAny(path: string, patterns: RegExp[]): boolean {
 }
 
 function firstMatchingPattern(path: string, patterns: RegExp[]): RegExp | null {
-  return patterns.find((p) => p.test(path)) ?? null;
+  return (
+    patterns.find((p) =>
+      (LINEAR_TESTS.get(p) ?? ((text) => p.test(text)))(path),
+    ) ?? null
+  );
 }
 
 const ONE_LEVEL_LOWER: Record<RiskLevel, RiskLevel> = {
@@ -490,12 +494,40 @@ const SECURITY_KEYWORDS: AreaKeywords = {
   ]),
 };
 
+// Shown in --explain output; matched by isNestedSqlMigration.
+const NESTED_SQL_MIGRATION = /\/migrations\/.*\.sql$/i;
+
 const MIGRATION_PATHS = [
   /^supabase\/migrations\//,
   /^migrations\//,
   /^prisma\/migrations\//,
-  /\/migrations\/.*\.sql$/i,
+  NESTED_SQL_MIGRATION,
 ];
+
+const LINE_TERMINATOR = /[\n\r\u2028\u2029]/;
+
+/**
+ * Whether `path` matches `/\/migrations\/.*\.sql$/i`, in linear time. The
+ * expression rescans the rest of the path from every `/migrations/` in it, so
+ * a pull request with deeply nested `migrations/` directories took about 50 ms
+ * per file. It matches when the path ends in `.sql` and the last
+ * `/migrations/` before that has no line terminator after it (`.` does not
+ * match one). Case is folded for ASCII letters only, as `i` does here.
+ */
+export function isNestedSqlMigration(path: string): boolean {
+  const lower = path.replace(/[A-Z]+/g, (letters) => letters.toLowerCase());
+  if (!lower.endsWith(".sql")) return false;
+  const end = path.length - 4;
+  const at = lower.lastIndexOf("/migrations/", end - 12);
+  return (
+    at >= 0 && at + 12 <= end && !LINE_TERMINATOR.test(path.slice(at + 12, end))
+  );
+}
+
+// Built-in patterns tested by a linear-time function instead of the regex.
+const LINEAR_TESTS = new Map<RegExp, (path: string) => boolean>([
+  [NESTED_SQL_MIGRATION, isNestedSqlMigration],
+]);
 
 const TEST_PATHS = [
   /\.test\./,
