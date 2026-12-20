@@ -13,15 +13,13 @@ Agent-generated pull requests often touch many files across many directories. A 
 
 ## Installation
 
-`agent-pr-reviewer-lite` is not on npm yet; it will be published as `@alipajand/agent-pr-reviewer-lite`. Do not install the unscoped `agent-pr-reviewer-lite` package from npm. Until then, run the `v1.2.2` release from GitHub, pinned to its commit (npm 11 or later):
+Install from npm as `@alipajand/agent-pr-reviewer-lite` (Node.js 22.13 or later). Do not install the unscoped `agent-pr-reviewer-lite` package from npm.
 
 ```bash
-npx --yes --allow-git=all \
-  --package=github:alipajand/agent-pr-reviewer-lite#bc1bd1943f0e5e9d148f31661832812499f96828 \
-  -- agent-pr-reviewer-lite --base main
+npx @alipajand/agent-pr-reviewer-lite@1.2.2 --base main
 ```
 
-The examples below call `agent-pr-reviewer-lite` directly; with `npx`, put the prefix above in front of them. For pnpm, global installs, and building from source, see [docs/INSTALL.md](docs/INSTALL.md).
+The examples below call `agent-pr-reviewer-lite` directly; to run them with `npx`, replace `agent-pr-reviewer-lite` with `npx @alipajand/agent-pr-reviewer-lite@1.2.2`. For dev dependencies, global installs, checking provenance, and building from source, see [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Example
 
