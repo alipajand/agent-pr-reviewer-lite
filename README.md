@@ -19,7 +19,7 @@ Install from npm as `@alipajand/agent-pr-reviewer-lite` (Node.js 22.13 or later)
 npx @alipajand/agent-pr-reviewer-lite@1.2.2 --base main
 ```
 
-The examples below call `agent-pr-reviewer-lite` directly; with `npx`, put `npx @alipajand/agent-pr-reviewer-lite@1.2.2` in front of them. For dev dependencies, global installs, checking provenance, and building from source, see [docs/INSTALL.md](docs/INSTALL.md).
+The examples below call `agent-pr-reviewer-lite` directly; to run them with `npx`, replace `agent-pr-reviewer-lite` with `npx @alipajand/agent-pr-reviewer-lite@1.2.2`. For dev dependencies, global installs, checking provenance, and building from source, see [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Example
 
