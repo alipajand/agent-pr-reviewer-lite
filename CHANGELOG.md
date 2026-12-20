@@ -9,6 +9,10 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- `migration-changed` now checks the built-in pattern `/\/migrations\/.*\.sql$/i` in linear time. The regex rescanned the rest of a path from every `/migrations/` in it, so a pull request that added files under deeply nested `migrations/` directories (git diffs trees up to about 2,000 levels deep) took about 50 ms per file: 500 such files took 12 to 27 seconds instead of 1 second, and a diff at the 64 MiB output cap a few minutes. Findings are unchanged, and `--explain` still names the same pattern. A seeded test compares the new check with the regex on 20,000 random paths.
+
 ## [1.2.0] - 2026-12-19
 
 ### Changed
