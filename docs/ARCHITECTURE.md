@@ -193,3 +193,5 @@ and `--explain` have no config equivalent.
 - `tests/e2e.test.ts` — end-to-end CLI integration
 
 All tests are offline and deterministic. No real git repos or network calls.
+
+ci-kit validation.
