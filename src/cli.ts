@@ -33,6 +33,24 @@ const VALID_FORMATS: OutputFormat[] = [
 ];
 const VALID_RISK_LEVELS: RiskLevel[] = ["low", "medium", "high"];
 
+/**
+ * Stops the CLI with an exit code. `run` catches it and sets
+ * `process.exitCode` instead of calling `process.exit`: writes to a pipe are
+ * asynchronous, and `process.exit` ends the process before they drain, which
+ * cut piped reports off at 64 KiB (#81). Ending the process naturally lets
+ * Node.js flush stdout and stderr first.
+ */
+class CliExit extends Error {
+  constructor(readonly code: number) {
+    super(`exit ${code}`);
+    this.name = "CliExit";
+  }
+}
+
+function exitWith(code: number): never {
+  throw new CliExit(code);
+}
+
 function collectPreset(value: string, previous: string[] = []): string[] {
   return [...previous, value];
 }
@@ -44,7 +62,7 @@ function assertOutputFormat(value: string): OutputFormat {
         `  Allowed values: ${VALID_FORMATS.join(", ")}\n` +
         `  Example: --format markdown`,
     );
-    process.exit(2);
+    exitWith(2);
   }
   return value as OutputFormat;
 }
@@ -56,7 +74,7 @@ function assertRiskLevel(value: string): RiskLevel {
         `  Allowed values: ${VALID_RISK_LEVELS.join(", ")}\n` +
         `  Example: --fail-on high`,
     );
-    process.exit(2);
+    exitWith(2);
   }
   return value as RiskLevel;
 }
@@ -71,11 +89,16 @@ function assertPresets(values: string[]): PresetName[] {
         `  Allowed values: ${BUILTIN_PRESET_NAMES.join(", ")}\n` +
         `  Example: --preset nextjs-saas --preset stripe`,
     );
-    process.exit(2);
+    exitWith(2);
   }
   return [...new Set(values)] as PresetName[];
 }
 
+/**
+ * Runs the CLI. Sets `process.exitCode` (1 when the risk meets `--fail-on`,
+ * 2 for a usage or tool error, 0 after `--help` or `--version`) and returns;
+ * it never calls `process.exit`, so output to a pipe is written in full.
+ */
 export async function run(argv: string[] = process.argv): Promise<void> {
   const program = new Command();
 
@@ -91,7 +114,7 @@ export async function run(argv: string[] = process.argv): Promise<void> {
     // Usage errors (unknown option, missing value) are tool errors: exit 2,
     // never 1, which means the risk threshold was met.
     .exitOverride((err) => {
-      process.exit(err.exitCode === 0 ? 0 : 2);
+      exitWith(err.exitCode === 0 ? 0 : 2);
     })
     .option(
       "--config <path>",
@@ -196,7 +219,7 @@ Examples:
               `  ${err instanceof Error ? err.message : String(err)}\n` +
               `  Make sure "${opts.changedFiles as string}" exists and contains newline-delimited paths or git --name-status lines.`,
           );
-          process.exit(2);
+          exitWith(2);
         }
       }
 
@@ -232,7 +255,7 @@ Examples:
         } else {
           console.error(`Error: ${err.message}`);
         }
-        process.exit(2);
+        exitWith(2);
       }
 
       const { report, failed } = review;
@@ -272,11 +295,16 @@ Examples:
       }
 
       if (failed) {
-        process.exit(1);
+        exitWith(1);
       }
     });
 
-  await program.parseAsync(argv);
+  try {
+    await program.parseAsync(argv);
+  } catch (err) {
+    if (!(err instanceof CliExit)) throw err;
+    process.exitCode = err.code;
+  }
 }
 
 /**
@@ -303,8 +331,10 @@ function isInvokedDirectly(): boolean {
 const invokedDirectly = isInvokedDirectly();
 
 if (invokedDirectly) {
+  // No process.exit here either: the process ends once stdout and stderr
+  // have drained, with the exit code that run() set.
   run().catch((err) => {
     console.error("Unexpected error:", err);
-    process.exit(2);
+    process.exitCode = 2;
   });
 }
