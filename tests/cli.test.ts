@@ -12,7 +12,7 @@
  * An undefined captured code means run() left the exit code unset (exit 0).
  */
 
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -531,6 +531,92 @@ describe("run — --github-comment without env", () => {
     ]);
     expect(exitCode).toBeUndefined();
     expect(stdout).toMatch(/Agent PR Risk: Low/);
+  });
+});
+
+describe("run — --github-comment request timeout (#84)", () => {
+  const keys = ["GITHUB_TOKEN", "GITHUB_REPOSITORY", "GITHUB_EVENT_PATH"];
+  const savedEnv: Record<string, string | undefined> = {};
+  const token = "ghs_clitoken_do_not_leak_9876543210";
+
+  beforeEach(() => {
+    for (const key of keys) savedEnv[key] = process.env[key];
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    for (const key of keys) {
+      if (savedEnv[key] === undefined) delete process.env[key];
+      else process.env[key] = savedEnv[key];
+    }
+  });
+
+  /**
+   * Point the comment at a PR and make every request fail the way
+   * AbortSignal.timeout does, so the CLI sees a timed-out comment post.
+   */
+  function stubTimedOutGitHub(): void {
+    const eventDir = mkdtempSync(join(tmpdir(), "apr-cli-event-"));
+    cleanups.push(eventDir);
+    const eventPath = join(eventDir, "event.json");
+    writeFileSync(eventPath, JSON.stringify({ pull_request: { number: 3 } }));
+    process.env.GITHUB_TOKEN = token;
+    process.env.GITHUB_REPOSITORY = "owner/repo";
+    process.env.GITHUB_EVENT_PATH = eventPath;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new DOMException(
+          "The operation was aborted due to timeout",
+          "TimeoutError",
+        );
+      }),
+    );
+  }
+
+  it("warns and keeps exit 1 when the risk fails the threshold", async () => {
+    const repo = setup();
+    writeAndCommit(
+      repo,
+      { "src/auth/session.ts": "export const s = 1;\n" },
+      "add auth",
+    );
+    stubTimedOutGitHub();
+
+    const { exitCode, stdout, stderr } = await runCli([
+      "--base",
+      "HEAD~1",
+      "--head",
+      "HEAD",
+      "--github-comment",
+    ]);
+    expect(exitCode).toBe(1);
+    expect(stdout).toMatch(/Agent PR Risk: High/);
+    expect(stderr).toContain(
+      "Warning: Failed to post GitHub comment: GitHub API request timed out after 30000 ms listing comments",
+    );
+    expect(stderr).not.toContain(token);
+  });
+
+  it("warns and keeps exit 0 when the risk is below the threshold", async () => {
+    const repo = setup();
+    writeAndCommit(
+      repo,
+      { "utils/helpers.ts": "export const a = 1;\n" },
+      "add helper",
+    );
+    stubTimedOutGitHub();
+
+    const { exitCode, stderr } = await runCli([
+      "--base",
+      "HEAD~1",
+      "--head",
+      "HEAD",
+      "--github-comment",
+    ]);
+    expect(exitCode).toBeUndefined();
+    expect(stderr).toContain("Warning: Failed to post GitHub comment:");
+    expect(stderr).not.toContain(token);
   });
 });
 

@@ -11,7 +11,36 @@ const TRUNCATION_NOTE =
 const COMMENTS_PER_PAGE = 100;
 const MAX_COMMENT_PAGES = 50;
 
+/**
+ * Upper bound on each GitHub API request, from sending it to the end of the
+ * response body. Without it a server that stalls keeps the process open until
+ * the socket times out.
+ */
+const REQUEST_TIMEOUT_MS = 30_000;
+
 type FetchFn = typeof fetch;
+
+/**
+ * Rethrow a request that hit the timeout with a message that says so. The
+ * message names the action, not the URL or headers, so it never holds the token.
+ */
+function timeoutError(
+  err: unknown,
+  action: string,
+  timeoutMs: number,
+): unknown {
+  if (err instanceof Error && err.name === "TimeoutError") {
+    return new Error(
+      `GitHub API request timed out after ${timeoutMs} ms ${action}`,
+    );
+  }
+  return err;
+}
+
+/** Drop a response body that is not read so the connection is released. */
+async function discardBody(res: Response): Promise<void> {
+  await res.body?.cancel().catch(() => undefined);
+}
 
 // ---------------------------------------------------------------------------
 // Event payload helpers
@@ -90,7 +119,10 @@ export function isOwnReportComment(
  * Find an existing report comment on the PR (see `isOwnReportComment`), then
  * update it or create a new one.
  *
- * Accepts an optional `fetchFn` for dependency injection in tests.
+ * Each request, body included, must finish within 30 s.
+ *
+ * Accepts an optional `fetchFn` and `timeoutMs` for dependency injection in
+ * tests.
  */
 export async function postOrUpdateComment(opts: {
   token: string;
@@ -99,9 +131,11 @@ export async function postOrUpdateComment(opts: {
   body: string;
   authorLogin?: string;
   fetchFn?: FetchFn;
+  timeoutMs?: number;
 }): Promise<void> {
   const { token, repository, prNumber, body, authorLogin } = opts;
   const fetchImpl = opts.fetchFn ?? fetch;
+  const timeoutMs = opts.timeoutMs ?? REQUEST_TIMEOUT_MS;
 
   const [owner, repo] = repository.split("/");
   const base = "https://api.github.com";
@@ -116,16 +150,23 @@ export async function postOrUpdateComment(opts: {
   //    an earlier report; the default page size of 30 would miss it on busy PRs.
   let existing: GitHubComment | undefined;
   for (let page = 1; page <= MAX_COMMENT_PAGES && !existing; page++) {
-    const listRes = await fetchImpl(
-      `${base}/repos/${owner}/${repo}/issues/${prNumber}/comments?per_page=${COMMENTS_PER_PAGE}&page=${page}`,
-      { headers },
-    );
-    if (!listRes.ok) {
-      throw new Error(
-        `GitHub API error listing comments: ${listRes.status} ${listRes.statusText}`,
+    let comments: GitHubComment[];
+    try {
+      // The signal also aborts the body read in listRes.json().
+      const listRes = await fetchImpl(
+        `${base}/repos/${owner}/${repo}/issues/${prNumber}/comments?per_page=${COMMENTS_PER_PAGE}&page=${page}`,
+        { headers, signal: AbortSignal.timeout(timeoutMs) },
       );
+      if (!listRes.ok) {
+        await discardBody(listRes);
+        throw new Error(
+          `GitHub API error listing comments: ${listRes.status} ${listRes.statusText}`,
+        );
+      }
+      comments = (await listRes.json()) as GitHubComment[];
+    } catch (err) {
+      throw timeoutError(err, "listing comments", timeoutMs);
     }
-    const comments = (await listRes.json()) as GitHubComment[];
     if (!Array.isArray(comments)) break;
 
     // 2. Look for an existing report comment we own
@@ -137,8 +178,16 @@ export async function postOrUpdateComment(opts: {
     // 3a. Update the existing comment
     const updateRes = await fetchImpl(
       `${base}/repos/${owner}/${repo}/issues/comments/${existing.id}`,
-      { method: "PATCH", headers, body: JSON.stringify({ body }) },
-    );
+      {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify({ body }),
+        signal: AbortSignal.timeout(timeoutMs),
+      },
+    ).catch((err: unknown) => {
+      throw timeoutError(err, `updating comment ${existing.id}`, timeoutMs);
+    });
+    await discardBody(updateRes);
     if (!updateRes.ok) {
       throw new Error(
         `GitHub API error updating comment ${existing.id}: ${updateRes.status} ${updateRes.statusText}`,
@@ -148,8 +197,16 @@ export async function postOrUpdateComment(opts: {
     // 3b. Create a new comment
     const createRes = await fetchImpl(
       `${base}/repos/${owner}/${repo}/issues/${prNumber}/comments`,
-      { method: "POST", headers, body: JSON.stringify({ body }) },
-    );
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ body }),
+        signal: AbortSignal.timeout(timeoutMs),
+      },
+    ).catch((err: unknown) => {
+      throw timeoutError(err, "creating comment", timeoutMs);
+    });
+    await discardBody(createRes);
     if (!createRes.ok) {
       throw new Error(
         `GitHub API error creating comment: ${createRes.status} ${createRes.statusText}`,
