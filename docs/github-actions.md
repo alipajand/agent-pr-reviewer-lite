@@ -39,9 +39,7 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
-          npx --yes --allow-git=all \
-            --package=github:alipajand/agent-pr-reviewer-lite#bc1bd1943f0e5e9d148f31661832812499f96828 \
-            -- agent-pr-reviewer-lite \
+          npx --yes @alipajand/agent-pr-reviewer-lite@1.2.2 \
             --base "origin/${BASE_REF}" \
             --head HEAD \
             --config-ref "origin/${BASE_REF}" \
@@ -53,9 +51,9 @@ jobs:
 
 Pass `github.base_ref` through an environment variable rather than interpolating `${{ }}` into the script, and always pass `--base`: the config file comes from the pull request's own checkout.
 
-`npx` runs the CLI from GitHub, pinned to the `v1.2.2` commit, without adding it to your dependencies. `--allow-git=all` is required on npm 12, which refuses git packages by default (`EALLOWGIT`), and Node 24 brings npm 11: npm 10 on Node 22 cannot run a git package with `npx`. See [INSTALL.md](INSTALL.md#global-install) for why `npm install -g` from git fails on npm 11.
+`npx` runs the CLI from npm at a pinned version without adding it to your dependencies. A published npm version never changes, and each release carries npm provenance ([INSTALL.md](INSTALL.md#check-where-a-release-came-from)).
 
-The examples below call `pnpm agent-pr-reviewer-lite`, for projects that add the CLI as a dev dependency (`pnpm add -D github:alipajand/agent-pr-reviewer-lite#bc1bd1943f0e5e9d148f31661832812499f96828`, plus the `allowBuilds` entry from [INSTALL.md](INSTALL.md#project-dev-dependency-pnpm)). Without the dev dependency, use the `npx` command above in its place.
+The examples below call `pnpm agent-pr-reviewer-lite`, for projects that add the CLI as a dev dependency (`pnpm add -D @alipajand/agent-pr-reviewer-lite@1.2.2`). Without the dev dependency, use the `npx` command above in its place.
 
 ## PR comment mode
 
