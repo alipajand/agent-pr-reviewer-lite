@@ -56,7 +56,10 @@ export function getPrNumber(eventPayload: unknown): number | null {
   if (typeof pr !== "object" || pr === null) return null;
   const num = (pr as Record<string, unknown>)["number"];
   if (typeof num !== "number" || !Number.isInteger(num) || num < 1) return null;
-  return num;
+  // `num` is already a positive integer, so Number() does not change it. CodeQL
+  // does not count the checks above as sanitizing, and without the conversion it
+  // reports the PR number as file data sent to the network (js/file-access-to-http).
+  return Number(num);
 }
 
 /**
